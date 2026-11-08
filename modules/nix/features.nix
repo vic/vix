@@ -2,6 +2,7 @@
 { yen, lib, ... }:
 let
   inherit (yen.helpers) machines;
+  on = import ../topology/_on.nix;
   list = {
     reduce = yen.lib.reduce.flat;
     of = yen.lib.listOf lib.types.str;
@@ -9,9 +10,7 @@ let
 in
 {
   # an element is a list of feature names; it goes to the nearest machine
-  yen.kinds.host.sinks.nix-features = list;
-  yen.kinds.guest.sinks.nix-features = list;
-  yen.kinds.mac.sinks.nix-features = list;
+  yen.kinds = on.machines { nix-features = list; };
 
   # every machine: flakes and the nix command
   yen.aspects.nix-features-base = {

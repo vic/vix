@@ -15,6 +15,13 @@ in
       yen.kinds.host
       yen.kinds.guest
     ];
+    # a linux machine where a fact holds: `at = yen.helpers.linuxWhere (s: s.gpu == "nvidia");`
+    linuxWhere =
+      p:
+      all [
+        yen.helpers.linux
+        p
+      ];
     places = yen.helpers.machines ++ [ yen.kinds.home ];
     # nearest machine or home, ancestor-or-self; null at a scope above them
     place =

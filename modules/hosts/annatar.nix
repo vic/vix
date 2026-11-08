@@ -4,9 +4,9 @@
   yen.host.annatar = {
     system = yen.system.x86_64-linux;
     users = [ yen.user.vic ];
+    trusted = true; # holds vic's secrets
     form = "wsl";
   };
-  yen.aspects.trusted.at = yen.host.annatar;
 
   yen.aspects.annatar-distro = {
     at = yen.host.annatar;

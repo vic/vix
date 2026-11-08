@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.laptop = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.form == "laptop")
-    ];
+    at = yen.helpers.linuxWhere (s: s.form == "laptop");
     nixos =
       {
         config,

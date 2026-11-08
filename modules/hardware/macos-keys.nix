@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.macos-keys = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.keyboard == "macos")
-    ];
+    at = yen.helpers.linuxWhere (s: s.keyboard == "macos");
     nixos =
       {
         lib,

@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.bootable = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.workstation)
-    ];
+    at = yen.helpers.linuxWhere (s: s.workstation);
     nixos =
       { lib, modulesPath, ... }:
       {

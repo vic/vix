@@ -3,7 +3,9 @@
 {
   yen.host.bombadil = {
     system = yen.system.x86_64-linux;
+    stateVersion = "26.05";
     users = [ yen.user.vic ];
+    trusted = true; # holds vic's secrets
     form = "iso";
     workstation = true;
     cpu = "intel";
@@ -12,5 +14,4 @@
     firmware = "all";
     desktops = [ "xfce" ];
   };
-  yen.aspects.trusted.at = yen.host.bombadil;
 }

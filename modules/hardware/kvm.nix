@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.kvm-amd = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.cpu == "amd")
-    ];
+    at = yen.helpers.linuxWhere (s: s.cpu == "amd");
     nixos =
       { lib, config, ... }:
       {
@@ -15,10 +12,7 @@
   };
 
   yen.aspects.kvm-intel = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.cpu == "intel")
-    ];
+    at = yen.helpers.linuxWhere (s: s.cpu == "intel");
     nixos =
       { lib, config, ... }:
       {

@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.wl-broadcom = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.wifi == "broadcom")
-    ];
+    at = yen.helpers.linuxWhere (s: s.wifi == "broadcom");
     unfree = [ "broadcom-sta" ];
     nixos =
       { lib, config, ... }:

@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.installer-base = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.form == "iso")
-    ];
+    at = yen.aspects.installer; # the role (roles/roles.nix): a linux machine with form iso
     nixos =
       {
         lib,
@@ -15,8 +12,6 @@
       }:
       {
         imports = [ "${toString modulesPath}/installer/cd-dvd/installation-cd-base.nix" ];
-
-        system.stateVersion = "26.05";
 
         users.users.nixos.uid = 1001;
 

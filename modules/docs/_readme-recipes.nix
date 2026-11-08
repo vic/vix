@@ -13,6 +13,7 @@ let
           name = "x86_64-linux";
         };
         workstation = true;
+        trusted = true;
         cpu = "amd";
       };
     }
@@ -27,12 +28,6 @@ let
         "kde"
         "niri"
       ];
-    }
-    {
-      op = "place";
-      aspect = "trusted";
-      kind = "host";
-      name = "elrond";
     }
   ];
   errors = yen.lib.program.validate { schema = yen.lib.schema; } prog;
@@ -52,8 +47,8 @@ in
     workstation = true;
     cpu = "amd";
     desktops = [ "kde" "niri" ];
+    trusted = true;
   };
-  yen.aspects.trusted.at = yen.host.elrond;
   ```
   The same host as a change program an agent can dry-run (errors, invariant violations, diff) before it writes a file.
   Users stay in the host file: a program value is not a list of refs.

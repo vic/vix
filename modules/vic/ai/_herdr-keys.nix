@@ -113,7 +113,7 @@
     {
       key = "prefix+@";
       type = "popup";
-      command = ''exec fish -c jjui'';
+      command = "exec fish -c jjui";
       description = "jjui";
       width = "80%";
       height = "80%";

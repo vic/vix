@@ -4,9 +4,9 @@
   yen.home.nargun = {
     checkout = "/home/vic/hk/vix";
     user = yen.user.vic;
+    graphical = true;
+    trusted = true;
     on = yen.host.nargun;
     system = yen.system.x86_64-linux;
   };
-  yen.aspects.graphical.at = yen.home.nargun;
-  yen.aspects.trusted.at = yen.home.nargun;
 }

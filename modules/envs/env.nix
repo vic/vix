@@ -7,7 +7,7 @@
 }:
 let
   inherit (yen.lib) opt all within;
-  inherit (yen.lib) listOf enum;
+  inherit (yen.lib) listOf;
   inherit (yen.helpers) place;
   envs = opt (listOf yen.kinds.env) [ ];
   # an env scope carries the system it is built for: `{ env, ... }: env.system.legacyPackages`
@@ -30,15 +30,7 @@ in
       lib.listToAttrs (map (e: lib.nameValuePair e.name (onSystem p.system e)) p.envs);
 
   yen.kinds.env = {
-    fields.langs = listOf (enum [
-      "nix"
-      "rust"
-      "go"
-      "node"
-      "python"
-      "c"
-    ]);
-    # tools give lists of derivations; the env's devshell reads the pool, and a user's env gives it to the home.
+    # `langs` is typed by the tools table (envs/langs.nix); tools give lists of derivations; the env's devshell reads the pool, and a user's env gives it to the home.
     # `env` keeps one element per env
     sinks.env-packages.homeManager = { env, env-packages, ... }: {
       home.packages = builtins.concatLists env-packages;

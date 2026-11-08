@@ -68,9 +68,9 @@
     vic-secrets = "`on-trusted`; also the sops consumer";
   };
   roles = {
-    graphical = "hosts with desktops or wsl, workstation macs (from facts); a host file can add itself";
+    graphical = "hosts with desktops or wsl, workstation macs, homes with `graphical = true` (from facts)";
     installer = "iso hosts (from facts)";
-    trusted = "a host file adds itself: holds vic's secrets";
+    trusted = "machines and homes with `trusted = true`: they hold vic's secrets";
     on-graphical = "a user within `graphical`, no non-graphical guest between";
     on-trusted = "a user within `trusted`, no untrusted guest between";
     on-linux = "a user on a linux machine or home (`homeLinux`)";

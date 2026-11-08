@@ -59,7 +59,7 @@ in
     )
     (row "Roles from data" "An aspect whose `at` is a fact about the instance."
       "A machine in form iso is an installer, a machine in form wsl runs NixOS-WSL: one aspect each, no host file names them."
-      [ (src "roles/roles.nix" "yen.aspects.installer.at = all [" "installer") ]
+      [ (src "roles/roles.nix" "yen.aspects.installer.at = linuxWhere" "installer") ]
     )
     (row "Kits and assemblies"
       "A kit is data with roles and typed settings; an assembly puts machines in its roles with refs."
@@ -88,7 +88,7 @@ in
     (row "`entries` reduce" "Each value comes with the scope that gave it."
       "Ports go up to the fleet `served` sink with their scope. The vini tunnel forwards what runs on bitstream."
       [
-        (src "platforms/ports.nix" "yen.kinds.fleet.sinks.served.reduce" "served")
+        (src "platforms/ports.nix" "fleet.sinks.served.reduce" "served")
         (src "vic/sys/ssh.nix" "forwardsServedBy" "tunnel forwards")
       ]
     )
@@ -164,8 +164,8 @@ in
       "Hostname, keyd, nvidia, enthium and persisted directories, per host."
       [ (src "checks/infra.nix" "yen.aspects.infra-facts" "infra") ]
     )
-    (row "Eval cost levers" "Shared pkgs per channel and system; a trimmed NixOS module list."
-      "Ready for every host, off on all: enabling them needs the drvPath oracles on each host."
+    (row "Eval cost lever" "Shared pkgs per channel and system."
+      "Ready for every host, off on all: enabling it needs the drvPath oracle on each host."
       [
         (src "platforms/nixos.nix" "sharedPkgs = opt" "sharedPkgs")
         (src "platforms/nixos.nix" "shared-pkgs-no-docs" "docs off")

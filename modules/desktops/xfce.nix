@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.xfce-desktop = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: builtins.elem "xfce" s.desktops)
-    ];
+    at = yen.helpers.linuxWhere (s: builtins.elem "xfce" s.desktops);
     nixos =
       { lib, ... }:
       {

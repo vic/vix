@@ -2,6 +2,7 @@
 { yen, lib, ... }:
 let
   inherit (yen.lib) opt;
+  inherit (import ../topology/_on.nix) linux;
   persist = yen.lib.batteries.nixos.persist {
     from = yen.kinds.host.sinks.persist;
     root = "/nix/persist";
@@ -12,13 +13,12 @@ let
     { scope, sinks, ... }@args: lib.optionalAttrs scope.impermanence.enable (persist args);
 in
 {
-  # both gates default off: `enable` = binds only (nothing deleted), `wipeRoot` = initrd root rollback.
-  yen.kinds.machine.fields.impermanence = {
-    enable = opt lib.types.bool false;
-    wipeRoot = opt lib.types.bool false;
-  };
-
   # user and feature entries reach the host (a guest keeps its own: platforms/microvm.nix)
-  yen.kinds.host.sinks.persist.nixos = persistWhenEnabled;
-  yen.kinds.guest.sinks.persist.nixos = persistWhenEnabled;
+  yen.kinds = linux { persist.nixos = persistWhenEnabled; } // {
+    # both gates default off: `enable` = binds only (nothing deleted), `wipeRoot` = initrd root rollback.
+    machine.fields.impermanence = {
+      enable = opt lib.types.bool false;
+      wipeRoot = opt lib.types.bool false;
+    };
+  };
 }

@@ -1,10 +1,8 @@
 # NixOS: the host kind, the nixos sink (hosts build with the `configurations` battery), `os` (fans out to nixos) and
-# `account` (users.users entry). Two eval cost levers, off unless a host opts in: shared pkgs and trimmed modules.
+# `account` (users.users entry). One eval cost lever, off unless a host opts in: shared pkgs.
 { yen, lib, ... }:
 let
   inherit (yen.lib) within same opt;
-  # trimmed NixOS base module lists per host, for one nixpkgs rev (method: ~/hk/yen/vic/modlist-research.md)
-  modlists = import ./_modlists.nix;
   callable = m: builtins.isFunction m || (builtins.isAttrs m && m ? __functor);
   # users.users is a shorthand submodule (config only): resolve content fns and `imports` here.
   resolve =
@@ -32,29 +30,13 @@ let
     {
       users.users.${user.name} = lib.mkMerge (map (resolve a) ms);
     };
-  # trimmedModules: the host evaluates a smaller base module list (_modlists.nix), in module-list.nix order
-  trimmedOf = host: host.trimmedModules && modlists ? ${host.name};
-  # filter module-list.nix itself: path entries kept by the list, inline entries kept, order kept
-  baseOf =
-    np: host:
-    let
-      keep = lib.genAttrs (map (p: builtins.unsafeDiscardStringContext "${np}/nixos/modules/${p}") (
-        modlists.${host.name} or [ ]
-      )) (_: true); # keys only: attr names hold no context
-    in
-    lib.filter (p: !(builtins.isPath p) || keep ? ${builtins.unsafeDiscardStringContext (toString p)}) (
-      import "${np}/nixos/modules/module-list.nix"
-    );
-  # the NixOS system of host from modules ms, with its channel; `full` ignores trimmedModules (the oracle build)
+  # the NixOS system of host from modules ms, with its channel
   buildOf =
-    host: full: ms:
-    host.channel.nixpkgs.lib.nixosSystem (
-      {
-        system = host.system.name;
-        modules = ms;
-      }
-      // lib.optionalAttrs (trimmedOf host && !full) { baseModules = baseOf host.channel.nixpkgs host; }
-    );
+    host: ms:
+    host.channel.nixpkgs.lib.nixosSystem {
+      system = host.system.name;
+      modules = ms;
+    };
   # the first sharing host of the host's (channel, system), from the `shared-pkgs` elements es
   leaderOf =
     host: es:
@@ -88,7 +70,7 @@ let
     yen.lib.batteries.configurations {
       from = yen.kinds.host.sinks.nixos;
       output = "nixosConfigurations";
-      build = host: ms: buildOf host false (modulesOf host ms out shared-pkgs);
+      build = host: ms: buildOf host (modulesOf host ms out shared-pkgs);
     } args;
   # the reference builds for the oracles, and the host's share record
   oraclesOf =
@@ -101,12 +83,9 @@ let
       ...
     }:
     {
-      # a follower with its own pkgs, a trimmed host with the full list: each gives the same toplevel drvPath
+      # a follower with its own pkgs gives the same toplevel drvPath
       nixosConfigurationsOwnPkgs = lib.optionalAttrs (isFollower host shared-pkgs) {
-        ${host.name} = buildOf host true nixos;
-      };
-      nixosConfigurationsFull = lib.optionalAttrs (trimmedOf host) {
-        ${host.name} = buildOf host true (modulesOf host nixos out shared-pkgs);
+        ${host.name} = buildOf host nixos;
       };
       sharedPkgs = lib.optionalAttrs host.sharedPkgs {
         ${host.name} = {
@@ -121,8 +100,6 @@ in
   yen.kinds.machine.fields = {
     # reuse the pkgs of the first sharing host on the same channel and system (nixpkgs readOnlyPkgs)
     sharedPkgs = opt lib.types.bool false;
-    # evaluate only the base NixOS modules in _modlists.nix for this host (same toplevel drvPath)
-    trimmedModules = opt lib.types.bool false;
   };
 
   # a host on shared pkgs keeps docs off: the manual, man pages and option help differ when pkgs is shared

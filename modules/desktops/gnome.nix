@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.gnome-desktop = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: builtins.elem "gnome" s.desktops)
-    ];
+    at = yen.helpers.linuxWhere (s: builtins.elem "gnome" s.desktops);
     nixos = {
       services.xserver.displayManager.gdm.enable = true;
       services.xserver.desktopManager.gnome.enable = true;

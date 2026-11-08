@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.niri-desktop = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: builtins.elem "niri" s.desktops)
-    ];
+    at = yen.helpers.linuxWhere (s: builtins.elem "niri" s.desktops);
     nixos =
       { lib, pkgs, ... }:
       {

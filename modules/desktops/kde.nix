@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.kde-desktop = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: builtins.elem "kde" s.desktops)
-    ];
+    at = yen.helpers.linuxWhere (s: builtins.elem "kde" s.desktops);
     nixos =
       { pkgs, ... }:
       {

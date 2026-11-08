@@ -56,7 +56,7 @@
       "lualine"
       "scope"
       "smartcolumn"
-      "avante"
+      # "avante"
       "codecompanion"
       "neo-tree"
       "toggleterm"

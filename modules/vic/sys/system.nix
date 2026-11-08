@@ -4,13 +4,17 @@
   yen.aspects.vic-system = {
     at = yen.aspects.vic-headless;
     homeLinux =
-      { pkgs, ... }:
+      { pkgs, scope, ... }:
+      let
+        checkout = (yen.helpers.place scope).checkout or null;
+      in
       {
         home.packages = [
           pkgs.home-manager
         ];
 
-        home.sessionVariables.NH_FILE = ../../..;
+        # the live checkout; a place without one gets a store copy of the repo (it changes with every edit)
+        home.sessionVariables.NH_FILE = if checkout != null then checkout else ../../..;
       };
   };
 

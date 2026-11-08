@@ -66,14 +66,12 @@ in
       (src "flake/ci.nix" "at = yen.kinds.mac;" "a kind")
       (src "vic/vcs/git.nix" "at = yen.aspects.vic-headless;" "an aspect")
       (src "roles/roles.nix" "yen.aspects.graphical.at = [" "a list: any")
-      (src "hosts/frodo/default.nix" "yen.aspects.trusted.at = yen.host.frodo;"
-        "from many files: a union"
-      )
       (src "vic/rdesk.nix" "at = [ ];" "nowhere")
     ])
     (row "roles from data: a fact test, no host file names them" [
+      (src "roles/roles.nix" "(s: s.trusted)" "trusted: a fact the host file states")
       (src "kits/github-runner.nix" "(below member)" "ci-runner: a member of kit github-runner below")
-      (src "roles/roles.nix" "yen.aspects.installer.at = all [" "installer: form iso")
+      (src "roles/roles.nix" "yen.aspects.installer.at = linuxWhere" "installer: form iso")
       (src "forms/wsl.nix" "(s: s.form == \"wsl\")" "wsl: form wsl")
       (src "hosts/autoinclude.nix" "builtins.pathExists (dir h)" "autoinclude: a hosts/<name>/_nixos dir")
     ])
@@ -111,7 +109,7 @@ in
       (src "platforms/home-manager.nix" "os = yen.lib.batteries.home-manager.into-host"
         "homeManager → os"
       )
-      (src "platforms/impermanence.nix" "yen.kinds.host.sinks.persist.nixos =" "persist → nixos")
+      (src "platforms/impermanence.nix" "linux { persist.nixos = persistWhenEnabled; }" "persist → nixos")
       (src "topology/secrets.nix" "yen.kinds.host.sinks.secrets = {" "host secrets → nixos (sops-nix)")
       (src "envs/env.nix" "sinks.env-packages.homeManager" "env-packages → homeManager")
       (src "editors/vim.nix" "sinks.nvf.packages" "nvf → packages")
@@ -133,8 +131,8 @@ in
     ])
     (row "walls: a sink with no keys keeps elements at its scope" [
       (src "topology/people.nix" "git-ignores = list;" "git-ignores")
-      (src "nix/features.nix" "yen.kinds.host.sinks.nix-features = list;" "nix-features")
-      (src "platforms/ports.nix" "yen.kinds.user.sinks.ports = sink // {" "ports (to served)")
+      (src "nix/features.nix" "on.machines { nix-features = list; }" "nix-features")
+      (src "platforms/ports.nix" "user.sinks.ports = sink // {" "ports (to served)")
     ])
     (row "args: a kind, a sink, `scope`" [
       (src "flake/ci.nix" "{ host, ... }:" "{ host, ... }")
@@ -156,7 +154,7 @@ in
     ])
     (row "flake-file: inputs per aspect" [
       (src "flake/flake-file.nix" "yen.aspects.vix-flake = {" "vix-flake")
-      (src "envs/rust.nix" "flake-file.inputs.rust-overlay" "env-rust")
+      (src "envs/langs.nix" "inputsOf.rust.rust-overlay" "env-rust")
     ])
     (row "files: generated repo files" [
       (src "flake/files.nix" "yen.kinds.fleet.sinks.files.out" "the files sink")

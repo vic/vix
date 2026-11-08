@@ -11,20 +11,23 @@ let
     name = "devenv";
     publicKey = "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=";
   };
-  # an element is a list of caches; it goes to the nearest machine, or the fleet
-  caches = k: {
-    reduce = yen.lib.reduce.flat;
-    os = cachix.caches { from = k.sinks.caches; };
-  };
+  inherit (import ../topology/_on.nix) machines;
 in
 {
-  yen.kinds.host.sinks.caches = caches yen.kinds.host;
-  yen.kinds.guest.sinks.caches = caches yen.kinds.guest;
-  yen.kinds.mac.sinks.caches = caches yen.kinds.mac;
-  yen.kinds.fleet.sinks.caches = {
-    reduce = yen.lib.reduce.flat;
-    flake-file = cachix.flake-config { from = yen.kinds.fleet.sinks.caches; };
-  };
+  # an element is a list of caches; it goes to the nearest machine, or the fleet
+  yen.kinds =
+    machines {
+      caches = {
+        reduce = yen.lib.reduce.flat;
+        os = cachix.caches { from = yen.kinds.host.sinks.caches; }; # a battery reads its sink by name
+      };
+    }
+    // {
+      fleet.sinks.caches = {
+        reduce = yen.lib.reduce.flat;
+        flake-file = cachix.flake-config { from = yen.kinds.fleet.sinks.caches; };
+      };
+    };
 
   yen.aspects.vix-cache = {
     at = yen.fleet.vix;
@@ -33,10 +36,7 @@ in
 
   yen.aspects.nix-settings = {
     at = [
-      (yen.lib.all [
-        yen.helpers.linux
-        (s: s.workstation || s.form == "wsl")
-      ])
+      (yen.helpers.linuxWhere (s: s.workstation || s.form == "wsl"))
       (yen.lib.all [
         yen.kinds.mac
         (s: s.workstation)

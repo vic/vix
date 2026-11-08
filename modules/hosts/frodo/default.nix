@@ -3,7 +3,9 @@
 {
   yen.host.frodo = {
     system = yen.system.x86_64-linux;
+    stateVersion = "26.11";
     users = [ yen.user.vic ];
+    trusted = true; # holds vic's secrets
     form = "laptop";
     workstation = true; # bootable gives boot, network, locale, bluetooth and pipewire
     keyboard = "macos";
@@ -17,12 +19,5 @@
       wipeRoot = false;
     };
   };
-  yen.aspects.trusted.at = yen.host.frodo;
 
-  yen.aspects.frodo-base = {
-    at = yen.host.frodo;
-    nixos = {
-      system.stateVersion = "26.11";
-    };
-  };
 }

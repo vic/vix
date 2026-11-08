@@ -2,10 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.all-firmware = {
-    at = yen.lib.all [
-      yen.helpers.linux
-      (s: s.firmware == "all")
-    ];
+    at = yen.helpers.linuxWhere (s: s.firmware == "all");
     unfree = [
       "b43-firmware"
       "broadcom-bt-firmware"
