@@ -12,32 +12,32 @@ yen has four words: kinds, scopes, aspects, sinks. Each row links to the line in
 
 | yen | in vix |
 | --- | --- |
-| `yen.kinds.<k>`: typed data | [`host`](modules/platforms/nixos.nix#L143), [`guest`](modules/platforms/microvm.nix#L41), [`mac`](modules/platforms/darwin.nix#L4), [`home`](modules/platforms/home-manager.nix#L27), [`user`](modules/topology/people.nix#L23), [`env`](modules/envs/env.nix#L31), [`vim`](modules/editors/vim.nix#L23) |
-| fields and types | [`a ref field`](modules/topology/place.nix#L9), [`opt (a default)`](modules/topology/place.nix#L10), [`fields from another kind`](modules/topology/machine.nix#L38), [`maybe (null)`](modules/topology/machine.nix#L46), [`listOf, enum, attrsOf: yen.lib types`](modules/topology/machine.nix#L39), [`is (any check)`](modules/topology/ssh-hosts.nix#L7), [`shared fields`](modules/platforms/nixos.nix#L144) |
-| `derive`: a default computed from the instance | [`checkout: from kind and users`](modules/vic/dots.nix#L18), [`gpu: from the facter report`](modules/topology/machine.nix#L45) |
+| `yen.kinds.<k>`: typed data | [`host`](modules/platforms/nixos.nix#L143), [`guest`](modules/platforms/microvm.nix#L41), [`mac`](modules/platforms/darwin.nix#L4), [`home`](modules/platforms/home-manager.nix#L28), [`user`](modules/topology/people.nix#L23), [`env`](modules/envs/env.nix#L31), [`vim`](modules/editors/vim.nix#L23) |
+| fields and types | [`a ref field`](modules/topology/place.nix#L9), [`opt (a default)`](modules/topology/place.nix#L10), [`fields from another kind`](modules/topology/machine.nix#L36), [`maybe (null)`](modules/topology/machine.nix#L47), [`listOf, enum, attrsOf: yen.lib types`](modules/topology/machine.nix#L37), [`is (any check)`](modules/topology/ssh-hosts.nix#L7), [`shared fields`](modules/platforms/nixos.nix#L144) |
+| `derive`: a default computed from the instance | [`checkout: from users`](modules/vic/dots.nix#L14), [`gpu: from the facter report`](modules/topology/machine.nix#L46) |
 | `yen.<k>.<name>`: an instance | [`yen.host.frodo`](modules/hosts/frodo/default.nix#L4), [`yen.home.bitstream`](modules/hosts/home-bitstream.nix#L4), [`yen.user.vic`](modules/topology/people.nix#L38), [`yen.env.rustenv`](modules/envs/envs.nix#L4), [`yen.vim.neovim`](modules/vic/nvf/profiles.nix#L3) |
 | data kinds: instances no `spawns` reaches | [`channel`](modules/topology/channel.nix#L17), [`workspace`](modules/topology/workspaces.nix#L22), [`emacs`](modules/editors/emacs.nix#L14) |
 | data as scopes: each instance gives its data to a fleet sink | [`secret -> sops`](modules/topology/secrets.nix#L26), [`a secret only tools read`](modules/topology/secrets.nix#L19), [`ssh-host -> ssh-blocks`](modules/topology/ssh-hosts.nix#L41) |
 | `spawns`: the scope tree | [`fleet → system, host, mac, home`](modules/topology/fleet.nix#L13), [`host → user`](modules/platforms/nixos.nix#L145), [`host → guest`](modules/platforms/microvm.nix#L39), [`system → vim`](modules/editors/vim.nix#L22), [`user → env`](modules/envs/env.nix#L21) |
-| `yen.aspects.<a>`: one feature | [`git`](modules/vic/vcs/git.nix#L5), [`kvm-amd`](modules/hardware/kvm.nix#L4), [`hostname`](modules/topology/machine.nix#L64) |
-| `at`: where an aspect is active | [`an instance`](modules/hosts/frodo/impermanence.nix#L16), [`a kind`](modules/flake/ci.nix#L59), [`an aspect`](modules/vic/vcs/git.nix#L6), [`a list: any`](modules/roles/roles.nix#L29), [`nowhere`](modules/vic/rdesk.nix#L13) |
+| `yen.aspects.<a>`: one feature | [`git`](modules/vic/vcs/git.nix#L5), [`kvm`](modules/hardware/kvm.nix#L4), [`hostname`](modules/topology/machine.nix#L63) |
+| `at`: where an aspect is active | [`an instance`](modules/hosts/frodo/impermanence.nix#L16), [`a kind`](modules/flake/ci.nix#L62), [`an aspect`](modules/vic/vcs/git.nix#L6), [`a list: any`](modules/roles/roles.nix#L29), [`nowhere`](modules/vic/rdesk.nix#L13) |
 | roles from data: a fact test, no host file names them | [`trusted: a fact the host file states`](modules/roles/roles.nix#L44), [`ci-runner: a member of kit github-runner below`](modules/kits/github-runner.nix#L37), [`installer: form iso`](modules/roles/roles.nix#L40), [`wsl: form wsl`](modules/forms/wsl.nix#L5), [`autoinclude: a hosts/<name>/_nixos dir`](modules/hosts/autoinclude.nix#L14) |
-| `all`, `not`, `within`, `below`, `pointing`, fact tests | [`all [ vic-headless (not (within installer)) ]`](modules/roles/tiers.nix#L14), [`below guest`](modules/platforms/microvm.nix#L111), [`s: s.cpu == "amd"`](modules/hardware/kvm.nix#L5), [`pointing "on" guest`](modules/platforms/microvm.nix#L39) |
+| `all`, `not`, `within`, `below`, `pointing`, fact tests | [`all [ vic-headless (not (within installer)) ]`](modules/roles/tiers.nix#L14), [`below guest`](modules/platforms/microvm.nix#L111), [`s: s.cpu != null`](modules/hardware/kvm.nix#L5), [`pointing "on" guest`](modules/platforms/microvm.nix#L39) |
 | sinks and their reduce | [`merge`](modules/topology/fleet.nix#L19), [`set`](modules/platforms/accounts.nix#L19), [`list (the default)`](modules/platforms/nixos.nix#L147), [`one: one formatter per system`](modules/flake/outputs.nix#L34), [`one: one admin per mac`](modules/platforms/accounts.nix#L21), [`elements: each value with its giver`](modules/platforms/ports.nix#L9), [`flat: join list elements`](modules/topology/secrets.nix#L51), [`nixos.persist: path union, hideMounts`](modules/platforms/impermanence.nix#L6) |
-| typed sinks: `of` checks each element | [`a list of secret refs`](modules/topology/secrets.nix#L52), [`a dots path that exists`](modules/vic/dots.nix#L27), [`{ port; what; }`](modules/platforms/ports.nix#L10) |
-| forwards: a sink key names another sink | [`os → nixos`](modules/platforms/nixos.nix#L159), [`guest nixos → host nixos`](modules/platforms/microvm.nix#L50), [`account → os`](modules/platforms/nixos.nix#L167), [`homeManager → os`](modules/platforms/home-manager.nix#L53), [`persist → nixos`](modules/platforms/impermanence.nix#L17), [`host secrets → nixos (sops-nix)`](modules/topology/secrets.nix#L55), [`env-packages → homeManager`](modules/envs/env.nix#L34), [`nvf → packages`](modules/editors/vim.nix#L31), [`user unfree → machine unfree`](modules/nix/unfree.nix#L18) |
+| typed sinks: `of` checks each element | [`a list of secret refs`](modules/topology/secrets.nix#L52), [`a dots path that exists`](modules/vic/dots.nix#L30), [`{ port; what; }`](modules/platforms/ports.nix#L10) |
+| forwards: a sink key names another sink | [`os → nixos`](modules/platforms/nixos.nix#L159), [`guest nixos → host nixos`](modules/platforms/microvm.nix#L50), [`account → os`](modules/platforms/nixos.nix#L167), [`homeManager → os`](modules/platforms/home-manager.nix#L54), [`persist → nixos`](modules/platforms/impermanence.nix#L17), [`host secrets → nixos (sops-nix)`](modules/topology/secrets.nix#L55), [`env-packages → homeManager`](modules/envs/env.nix#L34), [`nvf → packages`](modules/editors/vim.nix#L31), [`user unfree → machine unfree`](modules/nix/unfree.nix#L18) |
 | `out`: flake outputs | [`nixosConfigurations.<host>`](modules/platforms/nixos.nix#L72), [`ci.matrix`](modules/flake/ci.nix#L1), [`rdfPack`](modules/agent/rdf.nix#L29), [`yen.flake`](modules/topology/fleet.nix#L22) |
 | the `out` arg: an element reads the flake outputs, not `inputs.self` | [`vic-edge wraps out.packages`](modules/packages/vic-edge.nix#L26), [`ci.yml from out.checks and out.ci.matrix`](modules/flake/ci-workflow.nix#L106) |
-| a sink `at`: who may receive | [`homeLinux on linux`](modules/platforms/home-manager.nix#L74), [`account on machines`](modules/platforms/nixos.nix#L166) |
+| a sink `at`: who may receive | [`homeLinux on linux`](modules/platforms/home-manager.nix#L75), [`account on machines`](modules/platforms/nixos.nix#L166) |
 | walls: a sink with no keys keeps elements at its scope | [`git-ignores`](modules/topology/people.nix#L33), [`nix-features`](modules/nix/features.nix#L13), [`ports (to served)`](modules/platforms/ports.nix#L15) |
-| args: a kind, a sink, `scope` | [`{ host, ... }`](modules/flake/ci.nix#L55), [`{ env, env-packages, ... }`](modules/envs/env.nix#L34), [`{ scope, ... }`](modules/platforms/home-manager.nix#L88), [`{ primary-user, ... }`](modules/forms/wsl.nix#L13) |
-| errors as data: an `errors` key gives error records, no throw | [`a secret file no instance owns`](modules/topology/secrets.nix#L67), [`a proxyJump cycle`](modules/topology/ssh-hosts.nix#L90), [`0 or 2+ runners on a system`](modules/flake/ci.nix#L43), [`frodo wipeRoot guards`](modules/hosts/frodo/impermanence.nix#L47), [``one` with two admins`](modules/platforms/accounts.nix#L55) |
+| args: a kind, a sink, `scope` | [`{ host, ... }`](modules/flake/ci.nix#L56), [`{ env, env-packages, ... }`](modules/envs/env.nix#L34), [`{ scope, ... }`](modules/platforms/home-manager.nix#L89), [`{ primary-user, ... }`](modules/forms/wsl.nix#L13) |
+| errors as data: an `errors` key gives error records, no throw | [`a secret file no instance owns`](modules/topology/secrets.nix#L67), [`a proxyJump cycle`](modules/topology/ssh-hosts.nix#L90), [`0 or 2+ runners on a system`](modules/flake/ci.nix#L44), [`frodo wipeRoot guards`](modules/hosts/frodo/impermanence.nix#L47), [``one` with two admins`](modules/platforms/accounts.nix#L55) |
 | `yen.helpers`: shared values | [`helpers`](modules/helpers.nix#L7), [`place`](modules/helpers.nix#L27), [`sopsSecrets`](modules/helpers.nix#L35) |
 | flake-file: inputs per aspect | [`vix-flake`](modules/flake/flake-file.nix#L41), [`env-rust`](modules/envs/langs.nix#L60) |
 | files: generated repo files | [`the files sink`](modules/flake/files.nix#L5), [`this README`](modules/docs/readme.nix#L153), [`ci.yml`](modules/flake/ci-workflow.nix#L75) |
 | graphs (`yen.lib.graphs`) | [`sccs: ssh jumps`](modules/topology/ssh-hosts.nix#L97), [`transpose, nodesOf: flake follows`](modules/agent/invariants.nix#L179) |
 | invariants: Datalog over the facts | [`invariants`](modules/agent/invariants.nix#L77), [`runners-no-users`](modules/agent/invariants.nix#L103), [`unique-port`](modules/agent/invariants.nix#L140), [`follows-declared`](modules/agent/invariants.nix#L173) |
-| stored queries and uKanren synthesis | [`stored queries`](modules/agent/queries.nix#L44), [`portsOf`](modules/agent/queries.nix#L28), [`unfreeOn`](modules/agent/queries.nix#L57), [`freePort: a uKanren finite domain`](modules/agent/synthesis.nix#L8), [`a `ports` element`](modules/vic/ai/headroom.nix#L34) |
+| stored queries and uKanren synthesis | [`stored queries`](modules/agent/queries.nix#L39), [`portsOf`](modules/agent/queries.nix#L23), [`unfreeOn`](modules/agent/queries.nix#L52), [`freePort: a uKanren finite domain`](modules/agent/synthesis.nix#L8), [`a `ports` element`](modules/vic/ai/headroom.nix#L34) |
 | trust labels and the knowledge pack | [`labels by path`](modules/agent/labels.nix#L4), [`rdf share (sha256)`](modules/agent/rdf.nix#L12), [`SHACL shapes`](modules/agent/rdf.nix#L19) |
 | stage and change programs | [`a change program`](modules/docs/_readme-recipes.nix#L7) |
 | tests.nix: oracles over the eval result | [`file order: reversed modules, same values`](tests.nix#L76), [`a broken mac is an error record: no outputs`](tests.nix#L94), [`negative controls`](tests.nix#L119), [`e2e: settings fingerprint vs vix`](tests.nix#L60) |
@@ -48,12 +48,12 @@ Each row is one yen capability: what it is, and the vix configuration it carries
 
 | Capability | What it is | How vix uses it | Where |
 | --- | --- | --- | --- |
-| Typed fields | Each field of a kind has a type. A wrong value is an error record with `near`. | Machine facts are enums: `cpu`, `gpu`, `form`, `desktops`, `layouts`. Hardware aspects key on them. | [`desktops`](modules/topology/machine.nix#L55) |
-| Derived fields (`derive`) | A field default that the instance computes from itself. An explicit value wins. | `checkout` for every machine with users. `cpu` and `gpu` from the facter report. | [`checkout`](modules/vic/dots.nix#L18), [`cpu from facter`](modules/topology/machine.nix#L41), [`gpu from facter`](modules/topology/machine.nix#L45) |
+| Typed fields | Each field of a kind has a type. A wrong value is an error record with `near`. | Host facts are enums: `cpu`, `gpu`, `form`, `desktops`, `layouts`. Hardware aspects key on them; a guest or a mac has none. | [`desktops`](modules/topology/machine.nix#L55) |
+| Derived fields (`derive`) | A field default that the instance computes from itself. An explicit value wins. | `checkout` for every host and mac with users. `cpu` and `gpu` from the facter report. | [`checkout`](modules/vic/dots.nix#L21), [`cpu from facter`](modules/topology/machine.nix#L42), [`gpu from facter`](modules/topology/machine.nix#L46) |
 | Data kinds | A kind that no kind spawns. Its instances have no scope; refs to them work. | Workspaces, emacs distributions and channels are data that aspects read through refs and tree requests. | [`workspace`](modules/topology/workspaces.nix#L22), [`emacs: a tree request`](modules/vic/edit/emacs.nix#L9) |
 | Data as scopes | A data kind the fleet spawns: each instance is a scope that gives its data to a fleet sink. | Each secret gives its sops data to `sops`, each ssh host its matchBlock to `ssh-blocks`. A reader takes the sink as an arg, so every read is an edge. | [`secret -> sops`](modules/topology/secrets.nix#L26), [`ssh-host -> ssh-blocks`](modules/topology/ssh-hosts.nix#L41) |
-| Structure from data (`spawns`) | A scope's children come from a function of the data. | Each workspace becomes a microvm guest on frodo. Home nargun lives under host nargun. | [`guests from workspaces`](modules/topology/workspaces.nix#L29), [`home on host`](modules/platforms/home-manager.nix#L47) |
-| Walls | A sink with no keys. Elements stop there and go no higher. | A home under a host walls every host sink, so vic's home never changes nargun's NixOS. | [`home walls`](modules/platforms/home-manager.nix#L36) |
+| Structure from data (`spawns`) | A scope's children come from a function of the data. | Each workspace becomes a microvm guest on frodo. Home nargun lives under host nargun. | [`guests from workspaces`](modules/topology/workspaces.nix#L29), [`home on host`](modules/platforms/home-manager.nix#L48) |
+| Walls | A sink with no keys. Elements stop there and go no higher. | A home under a host walls every host sink, so vic's home never changes nargun's NixOS. | [`home walls`](modules/platforms/home-manager.nix#L37) |
 | Aspects and predicates (`at`) | An aspect is active where its `at` holds: kinds, instances, aspect refs, `all`, `not`, `within`, `below`. | The tiers (`vic-headless`, `vic-gui`, `vic-full`, `vic-secrets`) gate every feature of vic. | [`tiers`](modules/roles/tiers.nix#L8) |
 | Roles from data | An aspect whose `at` is a fact about the instance. | A machine in form iso is an installer, a machine in form wsl runs NixOS-WSL: one aspect each, no host file names them. | [`installer`](modules/roles/roles.nix#L40) |
 | Kits and assemblies | A kit is data with roles and typed settings; an assembly puts machines in its roles with refs. | Library kit facter gives every host its hardware report; vix kit github-runner makes bill, tom and bert bare CI runners: each host file writes one assembly. | [`hardware`](modules/kits/hardware.nix#L7), [`github-runner`](modules/kits/github-runner.nix#L13), [`ci-tom`](modules/hosts/tom.nix#L7) |
@@ -63,13 +63,13 @@ Each row is one yen capability: what it is, and the vix configuration it carries
 | Forwards | A sink key feeds another sink, at the receiver. | A user's ports feed the fleet. A guest's NixOS goes into its host's `microvm.vms`. | [`ports to served`](modules/platforms/ports.nix#L16), [`guest to host`](modules/platforms/microvm.nix#L53) |
 | The cycle form | A component that asks the tree for data and gives 0 to n elements. | The microvm host asks for its guest scopes and gives one network setup for them. | [`vm-host`](modules/platforms/microvm.nix#L11) |
 | The `out` arg | An element reads the flake outputs lazily. | Release images and the CI workflow read built outputs, not `inputs.self`. | [`release images`](modules/packages/release-images.nix#L9) |
-| Errors as data | An aspect key `errors` gives error records. Evaluation continues. | frodo's wipeRoot guards, secret files that no instance owns, CI runner labels, sharedPkgs groups. | [`secret-files`](modules/topology/secrets.nix#L67), [`runner labels`](modules/flake/ci.nix#L43), [`shared pkgs`](modules/platforms/nixos.nix#L129) |
+| Errors as data | An aspect key `errors` gives error records. Evaluation continues. | frodo's wipeRoot guards, secret files that no instance owns, CI runner labels, sharedPkgs groups. | [`secret-files`](modules/topology/secrets.nix#L67), [`runner labels`](modules/flake/ci.nix#L44), [`shared pkgs`](modules/platforms/nixos.nix#L129) |
 | Autoinclude | Files found by path become modules: no line in the host file. | `hosts/<name>/_nixos` holds each machine's hardware, disko and facter report. | [`autoinclude`](modules/hosts/autoinclude.nix#L14) |
 | Exports | A scope outside any machine sends its content to a flake output. | `homeModules.vic`: vic's headless home for other flakes. | [`homeModules.vic`](modules/platforms/exports.nix#L13) |
 | Flake inputs per aspect | Each aspect declares the inputs it uses. `flake.nix` is generated. | microvm, disko, impermanence, sops-nix and the skill inputs live with their users. | [`microvm input`](modules/platforms/microvm.nix#L65) |
 | Generated files | The `files` sink writes files and checks that they are current. | README.md and the CI workflow. | [`ci.yml`](modules/flake/ci-workflow.nix#L1) |
 | Invariants | Datalog rules over the fleet's facts. A true `bad` atom is a violation. | Guest addresses and service ports are unique, every `follows` names a declared input, runners have no users. | [`unique-guest-addr`](modules/agent/invariants.nix#L125), [`follows-declared`](modules/agent/invariants.nix#L173) |
-| Stored queries and uKanren | A named question with typed ref parameters on the eval result. uKanren synthesizes values that meet constraints. | `portsOf` a machine, and `freePort` picks a port that no service of the host uses. | [`portsOf`](modules/agent/queries.nix#L28), [`freePort`](modules/agent/synthesis.nix#L2) |
+| Stored queries and uKanren | A named question with typed ref parameters on the eval result. uKanren synthesizes values that meet constraints. | `portsOf` a machine, and `freePort` picks a port that no service of the host uses. | [`portsOf`](modules/agent/queries.nix#L23), [`freePort`](modules/agent/synthesis.nix#L2) |
 | Graphs | Reachability, cycles and layers over successor maps. | The ssh proxyJump graph: a jump cycle is an error. | [`ssh jumps`](modules/topology/ssh-hosts.nix#L97) |
 | Trust labels | Content gets the trust of the files that declare it. | Files that agents write get a lower trust, so their routed elements are easy to list. | [`labels`](modules/agent/labels.nix#L4) |
 | Knowledge pack | The eval result as N-Triples with a sha256, and SHACL shapes. | `out.rdfPack` for quipu, one snapshot per revision. | [`rdfPack`](modules/agent/rdf.nix#L29) |
@@ -272,6 +272,7 @@ flowchart LR
   n91a43a88c2 --> nd265c5f895
   n91a43a88c2 --> nf384c24853
   n91a43a88c2 --> naf777705f2
+  n91a43a88c2 -.->|"autologin"| naf777705f2
   n91a43a88c2 -.->|"channel"| n827e34afc1
   n91a43a88c2 -.->|"system"| n0953dd6b11
   n25061baf77 --> nf384c24853
@@ -372,9 +373,10 @@ A dashed edge is under a `not`. The count is the aspects that name the gate.
 
 ```mermaid
 flowchart LR
+  n4ec9c836af["bootable · 1 gated"]
   n377af21273["graphical · 2 gated"]
   n62d07aff29["installer · 2 gated"]
-  n489f1a3a7d["installer-base · 1 gated"]
+  n489f1a3a7d["installer-base · 2 gated"]
   n4acd136661["laptop · 2 gated"]
   n89bdb1eb07["on-graphical · 3 gated"]
   ne40bbc70fd["on-trusted · 1 gated"]
@@ -391,22 +393,22 @@ flowchart LR
   n3035c9d5f5{{"kind mac"}}
   n2986fe4f7b{{"kind user"}}
   nc23988abcb{{"user:vic"}}
+  n0d6d39c0a8{{"fact test"}}
   ne34e0a57d0{{"fact test"}}
   ne8e4c026ed{{"fact test"}}
   n3475f654b5{{"fact test"}}
   n1b7ffce80c{{"fact test"}}
   n5ed268c2e8{{"fact test"}}
+  n8605f65baa --> n4ec9c836af
+  n0d6d39c0a8 --> n4ec9c836af
   n8605f65baa --> n377af21273
-  n596880b4b3 --> n377af21273
   ne34e0a57d0 --> n377af21273
   n3035c9d5f5 --> n377af21273
   n2832487def --> n377af21273
   n8605f65baa --> n62d07aff29
-  n596880b4b3 --> n62d07aff29
   ne8e4c026ed --> n62d07aff29
   n62d07aff29 --> n489f1a3a7d
   n8605f65baa --> n4acd136661
-  n596880b4b3 --> n4acd136661
   n3475f654b5 --> n4acd136661
   n2986fe4f7b --> n89bdb1eb07
   n377af21273 -->|"within"| n89bdb1eb07
@@ -431,7 +433,6 @@ flowchart LR
   n130a7d4796 --> n5504f43c35
   ne40bbc70fd --> n5504f43c35
   n8605f65baa --> nfd885d7cc3
-  n596880b4b3 --> nfd885d7cc3
   n5ed268c2e8 --> nfd885d7cc3
 ```
 
@@ -443,11 +444,11 @@ flowchart LR
 | `homeManager` | 52 | export, user | 614 |
 | `flake-file` | 30 | fleet | 235 |
 | `nvf` | 41 | vim | 183 |
-| `nixos` | 34 | guest, home, host | 135 |
+| `nixos` | 34 | guest, home, host | 141 |
 | `dots` | 10 | user | 108 |
 | `claude-allow` | 8 | user | 104 |
 | `homeLinux` | 9 | user | 89 |
-| `os` | 8 | guest, home, host, mac | 86 |
+| `os` | 7 | guest, home, host, mac | 83 |
 | `git-ignores` | 5 | user | 65 |
 | `unfree` | 9 | host, user, vim | 38 |
 | `account` | 6 | user | 37 |
@@ -545,7 +546,7 @@ flowchart LR
   n91a43a88c2 -->|"8"| nd64b44e53d
   n91a43a88c2 -->|"9"| n2f24ae0bfb
   n91a43a88c2 -->|"9"| n9a8813de3c
-  n91a43a88c2 -->|"90"| n011dfa1a2c
+  n91a43a88c2 -->|"96"| n011dfa1a2c
   n91a43a88c2 -->|"50"| n110eb86866
   n91a43a88c2 -->|"1"| n0a8627788a
   n91a43a88c2 -->|"8"| n39bc59f1cc
@@ -579,7 +580,7 @@ flowchart LR
   naf777705f2 -->|"614"| ne21a86cbf3
   naf777705f2 -->|"1"| nba6d62a856
   naf777705f2 -->|"30"| n011dfa1a2c
-  naf777705f2 -->|"16"| n110eb86866
+  naf777705f2 -->|"13"| n110eb86866
   naf777705f2 -->|"26"| n5636a72f85
   naf777705f2 -->|"2"| n85d14325e8
   naf777705f2 -->|"18"| n9835d9a75a
@@ -615,11 +616,11 @@ flowchart LR
   n9a8813de3c -->|"2"| n25061baf77
   n011dfa1a2c -->|"18"| n8df93cc983
   n011dfa1a2c -->|"3"| nd265c5f895
-  n011dfa1a2c -->|"114"| n91a43a88c2
+  n011dfa1a2c -->|"120"| n91a43a88c2
   n8f39acf8bc -->|"183"| ne5b792c758
-  n110eb86866 -->|"14"| n8df93cc983
+  n110eb86866 -->|"12"| n8df93cc983
   n110eb86866 -->|"2"| nd265c5f895
-  n110eb86866 -->|"59"| n91a43a88c2
+  n110eb86866 -->|"58"| n91a43a88c2
   n110eb86866 -->|"11"| n25061baf77
   ndc260b07ca -->|"1"| n0d07ea97e1
   nf50db05372 -->|"20"| n0953dd6b11
@@ -673,6 +674,7 @@ flowchart LR
 | `all-firmware` |  |  |  | x |  |  |  |  |  |  |  | x |  |  |  |
 | `annatar-distro` |  | x |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `autoinclude` |  |  |  |  | x |  |  | x | x |  | x | x |  |  |  |
+| `autologin` |  |  |  |  | x |  |  |  |  |  |  |  |  |  |  |
 | `bitstream` | x |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `bootable` |  |  |  | x | x |  |  | x | x |  | x | x |  |  |  |
 | `carapace` | x | x |  | x | x | x | x | x | x | x | x | x |  |  | x |
@@ -689,7 +691,6 @@ flowchart LR
 | `enthium` |  |  |  |  |  |  |  |  | x |  |  |  |  |  |  |
 | `fish` | x | x |  | x | x | x | x | x | x | x | x | x |  |  | x |
 | `frodo-apps` |  |  |  |  | x |  |  |  |  |  |  |  |  |  |  |
-| `frodo-desktop` |  |  |  |  | x |  |  |  |  |  |  |  |  |  |  |
 | `frodo-gaming` |  |  |  |  | x |  |  |  |  |  |  |  |  |  |  |
 | `frodo-impermanence` |  |  |  |  | x |  |  |  |  |  |  |  |  |  |  |
 | `frodo-user` |  |  |  |  | x | x | x |  |  |  |  |  |  |  |  |
@@ -709,8 +710,7 @@ flowchart LR
 | `jujutsu-revsets` | x | x |  | x | x | x | x | x | x | x | x | x |  |  | x |
 | `jujutsu-ui` | x | x |  | x | x | x | x | x | x | x | x | x |  |  | x |
 | `kde-desktop` |  |  |  |  |  |  |  |  | x |  |  |  |  |  |  |
-| `kvm-amd` |  |  |  |  | x |  |  | x | x |  |  |  |  |  |  |
-| `kvm-intel` |  |  |  | x |  |  |  |  |  |  | x | x |  |  |  |
+| `kvm` |  |  |  | x | x |  |  | x | x |  | x | x |  |  |  |
 | `laptop` |  |  |  |  | x |  |  |  |  |  |  |  |  |  |  |
 | `laptop-power` |  |  |  |  | x |  |  |  |  |  |  |  |  |  |  |
 | `login-shell` | x | x |  | x | x | x | x | x | x | x | x | x |  |  | x |
@@ -732,6 +732,7 @@ flowchart LR
 | `nvidia` |  |  |  |  |  |  |  | x |  |  |  | x |  |  |  |
 | `primary-user` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | x |
 | `primary-user-darwin` |  |  |  |  |  |  |  |  |  |  |  |  |  | x | x |
+| `radios` |  |  |  | x | x |  |  | x | x |  | x | x |  |  |  |
 | `sec-ops` |  | x |  |  | x |  |  | x | x | x | x | x |  |  | x |
 | `sysctl` |  | x | x | x | x | x | x | x | x |  | x | x | x |  |  |
 | `terminals` |  | x |  |  | x |  |  | x | x | x | x | x |  |  | x |
@@ -1142,7 +1143,7 @@ flowchart LR
 
 ## Counts
 
-98 scopes, 20 kinds, 217 aspects, 2121 routed elements.
+98 scopes, 20 kinds, 217 aspects, 2124 routed elements.
 A kind with 0 scopes is data: nothing spawns it.
 
 | Kind | Fields | Spawns | Sinks | Scopes |
@@ -1153,12 +1154,12 @@ A kind with 0 scopes is data: nothing spawns it.
 | `env` | `langs` |  | `env-packages` | 18 |
 | `export` | `user` | `user` | `homeManager` | 1 |
 | `fleet` |  | `export`, `home`, `host`, `mac`, `secret`, `ssh-host`, `system` | `caches`, `checks`, `ci-jobs`, `exports`, `files`, `flake-file`, `infra`, `jobs`, `out`, `runners`, `served`, `shared-pkgs`, `sops`, `ssh-blocks` | 1 |
-| `guest` | `addr`, `channel`, `checkout`, `ciBroken`, `cpu`, `desktops`, `envs`, `firmware`, `form`, `gpu`, `impermanence`, `keyboard`, `layouts`, `macAddress`, `on`, `sharedPkgs`, `stateVersion`, `system`, `trusted`, `users`, `wifi`, `workspace`, `workstation` | `user` | `caches`, `nix-features`, `nixos`, `os`, `persist`, `ports`, `unfree` | 2 |
+| `guest` | `addr`, `channel`, `checkout`, `ciBroken`, `envs`, `impermanence`, `macAddress`, `on`, `sharedPkgs`, `stateVersion`, `system`, `trusted`, `users`, `workspace`, `workstation` | `user` | `caches`, `nix-features`, `nixos`, `os`, `persist`, `ports`, `unfree` | 2 |
 | `home` | `channel`, `checkout`, `ciBroken`, `envs`, `graphical`, `on`, `system`, `trusted`, `user` | `user` | `nix-features`, `nixos`, `os`, `persist`, `ports`, `primary-user`, `secrets`, `unfree` | 2 |
-| `host` | `channel`, `checkout`, `ciBroken`, `cpu`, `desktops`, `envs`, `firmware`, `form`, `gpu`, `impermanence`, `keyboard`, `layouts`, `sharedPkgs`, `stateVersion`, `system`, `trusted`, `users`, `wifi`, `workstation` | `guest`, `home`, `member`, `user` | `caches`, `nix-features`, `nixos`, `os`, `persist`, `ports`, `primary-user`, `secrets`, `unfree` | 9 |
+| `host` | `autologin`, `channel`, `checkout`, `ciBroken`, `cpu`, `desktops`, `envs`, `firmware`, `form`, `gpu`, `impermanence`, `keyboard`, `layouts`, `sharedPkgs`, `stateVersion`, `system`, `trusted`, `users`, `wifi`, `workstation` | `guest`, `home`, `member`, `user` | `caches`, `nix-features`, `nixos`, `os`, `persist`, `ports`, `primary-user`, `secrets`, `unfree` | 9 |
 | `kit` | `adds`, `constraints`, `exports`, `roles` |  |  | 0 |
-| `mac` | `channel`, `checkout`, `ciBroken`, `cpu`, `desktops`, `envs`, `firmware`, `form`, `gpu`, `impermanence`, `keyboard`, `layouts`, `sharedPkgs`, `system`, `trusted`, `users`, `wifi`, `workstation` | `member`, `user` | `caches`, `darwin`, `login-shells`, `nix-features`, `os`, `ports`, `primary-user`, `unfree` | 2 |
-| `machine` | `channel`, `checkout`, `ciBroken`, `cpu`, `desktops`, `envs`, `firmware`, `form`, `gpu`, `impermanence`, `keyboard`, `layouts`, `sharedPkgs`, `system`, `trusted`, `users`, `wifi`, `workstation` |  |  | 0 |
+| `mac` | `channel`, `checkout`, `ciBroken`, `envs`, `impermanence`, `sharedPkgs`, `system`, `trusted`, `users`, `workstation` | `member`, `user` | `caches`, `darwin`, `login-shells`, `nix-features`, `os`, `ports`, `primary-user`, `unfree` | 2 |
+| `machine` | `channel`, `ciBroken`, `envs`, `impermanence`, `sharedPkgs`, `system`, `trusted`, `users`, `workstation` |  |  | 0 |
 | `member` |  |  |  | 12 |
 | `place` | `channel`, `ciBroken`, `envs`, `system`, `trusted` |  |  | 0 |
 | `secret` | `deploy`, `format`, `sopsFile`, `sopsKey`, `sopsPath` |  |  | 15 |
@@ -1192,9 +1193,9 @@ A kind with 0 scopes is data: nothing spawns it.
 | `jobs` | `fleet` | `fleet` | 3 |
 | `login-shells` | `user` | `mac` | 1 |
 | `nix-features` | `guest`, `host`, `mac` | `guest`, `host`, `mac` | 13 |
-| `nixos` | `guest`, `host`, `member`, `user` | `guest`, `home`, `host` | 149 |
+| `nixos` | `guest`, `host`, `member`, `user` | `guest`, `home`, `host` | 155 |
 | `nvf` | `vim` | `vim` | 183 |
-| `os` | `guest`, `host`, `mac`, `user` | `guest`, `home`, `host`, `mac` | 117 |
+| `os` | `guest`, `host`, `mac`, `user` | `guest`, `home`, `host`, `mac` | 114 |
 | `out` | `export`, `fleet`, `host`, `mac`, `system`, `user` | `fleet` | 39 |
 | `packages` | `system`, `vim` | `system` | 35 |
 | `persist` | `host` | `host` | 1 |
