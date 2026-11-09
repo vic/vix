@@ -1,23 +1,19 @@
-# kvm: AMD or Intel virtualization and microcode, on hosts with that cpu.
+# kvm: AMD or Intel virtualization and microcode, on hosts that state their cpu (or whose facter report does).
 { yen, ... }:
 {
-  yen.aspects.kvm-amd = {
-    at = yen.helpers.linuxWhere (s: s.cpu == "amd");
+  yen.aspects.kvm = {
+    at = yen.helpers.hostWhere (s: s.cpu != null);
     nixos =
-      { lib, config, ... }:
       {
-        boot.kernelModules = [ "kvm-amd" ];
-        hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
-      };
-  };
-
-  yen.aspects.kvm-intel = {
-    at = yen.helpers.linuxWhere (s: s.cpu == "intel");
-    nixos =
-      { lib, config, ... }:
+        host,
+        lib,
+        config,
+        ...
+      }:
       {
-        boot.kernelModules = [ "kvm-intel" ];
-        hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+        boot.kernelModules = [ "kvm-${host.cpu}" ];
+        hardware.cpu.${host.cpu}.updateMicrocode =
+          lib.mkDefault config.hardware.enableRedistributableFirmware;
       };
   };
 }

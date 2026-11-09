@@ -36,7 +36,7 @@ in
 
   yen.aspects.nix-settings = {
     at = [
-      (yen.helpers.linuxWhere (s: s.workstation || s.form == "wsl"))
+      (yen.helpers.hostWhere (s: s.workstation || s.form == "wsl"))
       (yen.lib.all [
         yen.kinds.mac
         (s: s.workstation)

@@ -14,14 +14,14 @@ in
   | --- | --- | --- | --- |
   ${builtins.concatStringsSep "\n" [
     (row "Typed fields" "Each field of a kind has a type. A wrong value is an error record with `near`."
-      "Machine facts are enums: `cpu`, `gpu`, `form`, `desktops`, `layouts`. Hardware aspects key on them."
+      "Host facts are enums: `cpu`, `gpu`, `form`, `desktops`, `layouts`. Hardware aspects key on them; a guest or a mac has none."
       [ (src "topology/machine.nix" "desktops = opt" "desktops") ]
     )
     (row "Derived fields (`derive`)"
       "A field default that the instance computes from itself. An explicit value wins."
-      "`checkout` for every machine with users. `cpu` and `gpu` from the facter report."
+      "`checkout` for every host and mac with users. `cpu` and `gpu` from the facter report."
       [
-        (src "vic/dots.nix" "yen.kinds.machine.fields.checkout = yen.lib.derive" "checkout")
+        (src "vic/dots.nix" "yen.kinds.host.fields.checkout = withUsers" "checkout")
         (src "topology/machine.nix" "cpu = derive" "cpu from facter")
         (src "topology/machine.nix" "gpu = derive" "gpu from facter")
       ]
@@ -59,7 +59,7 @@ in
     )
     (row "Roles from data" "An aspect whose `at` is a fact about the instance."
       "A machine in form iso is an installer, a machine in form wsl runs NixOS-WSL: one aspect each, no host file names them."
-      [ (src "roles/roles.nix" "yen.aspects.installer.at = linuxWhere" "installer") ]
+      [ (src "roles/roles.nix" "yen.aspects.installer.at = hostWhere" "installer") ]
     )
     (row "Kits and assemblies"
       "A kit is data with roles and typed settings; an assembly puts machines in its roles with refs."

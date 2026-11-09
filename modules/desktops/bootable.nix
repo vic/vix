@@ -1,8 +1,8 @@
-# bootable: systemd-boot, networkmanager, locale, bluetooth and pipewire, on workstation hosts.
+# bootable: systemd-boot, locale, X11 keyboard and pipewire, on workstation hosts (network and bluetooth: radios.nix).
 { yen, ... }:
 {
   yen.aspects.bootable = {
-    at = yen.helpers.linuxWhere (s: s.workstation);
+    at = yen.helpers.hostWhere (s: s.workstation);
     nixos =
       { lib, modulesPath, ... }:
       {
@@ -12,7 +12,6 @@
         boot.loader.efi.canTouchEfiVariables = true;
         powerManagement.enable = true;
 
-        networking.networkmanager.enable = true;
         networking.useDHCP = lib.mkDefault true;
 
         i18n.defaultLocale = "en_US.UTF-8";
@@ -24,10 +23,6 @@
           variant = "";
         };
 
-        hardware.bluetooth.enable = true;
-        hardware.bluetooth.powerOnBoot = true;
-        services.pulseaudio.enable = false;
-        services.blueman.enable = true;
         security.rtkit.enable = true;
         services.pipewire = {
           enable = true;

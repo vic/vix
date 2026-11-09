@@ -2,7 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.kde-desktop = {
-    at = yen.helpers.linuxWhere (s: builtins.elem "kde" s.desktops);
+    at = yen.helpers.hostWhere (s: builtins.elem "kde" s.desktops);
     nixos =
       { pkgs, ... }:
       {

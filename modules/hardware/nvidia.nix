@@ -2,7 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.nvidia = {
-    at = yen.helpers.linuxWhere (s: s.gpu == "nvidia");
+    at = yen.helpers.hostWhere (s: s.gpu == "nvidia");
     unfree = [
       "nvidia-x11"
       "nvidia-settings"

@@ -2,7 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.laptop = {
-    at = yen.helpers.linuxWhere (s: s.form == "laptop");
+    at = yen.helpers.hostWhere (s: s.form == "laptop");
     nixos =
       {
         config,

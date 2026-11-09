@@ -5,6 +5,7 @@
     system = yen.system.x86_64-linux;
     stateVersion = "26.11";
     users = [ yen.user.vic ];
+    autologin = yen.user.vic; # desktops/autologin.nix
     trusted = true; # holds vic's secrets
     form = "laptop";
     workstation = true; # bootable gives boot, network, locale, bluetooth and pipewire

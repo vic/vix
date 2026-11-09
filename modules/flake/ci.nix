@@ -11,13 +11,14 @@ let
   ciFields = {
     ciBroken = maybe str; # why its ci job may fail (continue-on-error); null = must pass
   };
-  job = place: name: attr: {
+  # a job of a system; allowFailure = continue-on-error
+  job = system: allowFailure: name: attr: {
     ${name} = {
-      inherit name attr;
-      system = place.system.name;
-      allowFailure = place.ciBroken or null != null; # continue-on-error
+      inherit name attr allowFailure;
+      system = system.name;
     };
   };
+  mayFail = place: place.ciBroken != null;
 in
 {
   yen.kinds.place.fields = ciFields;
@@ -52,13 +53,17 @@ in
   yen.aspects.ci-host = {
     at = yen.kinds.host; # guests build inside their host
     ci-jobs =
-      { host, ... }: job host host.name "nixosConfigurations.${host.name}.config.system.build.toplevel";
+      { host, ... }:
+      job host.system (mayFail host) host.name
+        "nixosConfigurations.${host.name}.config.system.build.toplevel";
   };
 
   yen.aspects.ci-mac = {
     at = yen.kinds.mac;
     ci-jobs =
-      { mac, ... }: job mac mac.name "darwinConfigurations.${mac.name}.config.system.build.toplevel";
+      { mac, ... }:
+      job mac.system (mayFail mac) mac.name
+        "darwinConfigurations.${mac.name}.config.system.build.toplevel";
   };
 
   yen.aspects.ci-home = {
@@ -68,7 +73,7 @@ in
     ];
     ci-jobs =
       { home, user, ... }:
-      job home "${user.name}@${home.name}"
+      job home.system (mayFail home) "${user.name}@${home.name}"
         "homeConfigurations.\"${user.name}@${home.name}\".activationPackage";
   };
 
@@ -79,8 +84,6 @@ in
     ]; # devshells are cheap to rebuild elsewhere; CI builds them on linux only
     ci-jobs =
       { env, system, ... }:
-      job {
-        inherit system;
-      } "devshell-${env.name}-${system.name}" "devShells.${system.name}.${env.name}";
+      job system false "devshell-${env.name}-${system.name}" "devShells.${system.name}.${env.name}";
   };
 }

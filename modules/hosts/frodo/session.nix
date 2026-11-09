@@ -1,4 +1,4 @@
-# frodo session: apps and desktop of vic's laptop (audio comes from bootable).
+# frodo session: apps of vic's laptop (audio comes from bootable, autologin from desktops/autologin.nix).
 { yen, ... }:
 {
   yen.aspects.frodo-apps = {
@@ -34,17 +34,7 @@
       };
   };
 
-  yen.aspects.frodo-desktop = {
-    at = yen.host.frodo;
-    nixos = {
-      services.displayManager.autoLogin.enable = true;
-      # Workaround for GNOME autologin: https://github.com/NixOS/nixpkgs/issues/103746#issuecomment-945091229
-      systemd.services."getty@tty1".enable = false;
-      systemd.services."autovt@tty1".enable = false;
-    };
-  };
-
-  # vic's laptop packages and autologin: written for the user scope, not for the literal "vic".
+  # vic's laptop packages: written for the user scope, not for the literal "vic".
   yen.aspects.frodo-user = {
     at = yen.lib.all [
       yen.kinds.user
@@ -62,11 +52,6 @@
           pkgs.power-profiles-daemon
           pkgs.uv
         ];
-      };
-    os =
-      { user, ... }:
-      {
-        services.displayManager.autoLogin.user = user.name;
       };
   };
 }

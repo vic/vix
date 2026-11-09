@@ -2,7 +2,7 @@
 { inputs, yen, ... }:
 {
   yen.aspects.wsl = {
-    at = yen.helpers.linuxWhere (s: s.form == "wsl");
+    at = yen.helpers.hostWhere (s: s.form == "wsl");
     flake-file.inputs.nixos-wsl = {
       url = "github:nix-community/nixos-wsl";
       inputs.flake-compat.follows = "";

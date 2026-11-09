@@ -32,7 +32,7 @@ in
       (src "platforms/nixos.nix" "fields = yen.kinds.machine.fields;" "shared fields")
     ])
     (row "`derive`: a default computed from the instance" [
-      (src "vic/dots.nix" "fields.checkout = yen.lib.derive" "checkout: from kind and users")
+      (src "vic/dots.nix" "withUsers = yen.lib.derive" "checkout: from users")
       (src "topology/machine.nix" "gpu = derive" "gpu: from the facter report")
     ])
     (row "`yen.<k>.<name>`: an instance" [
@@ -61,7 +61,7 @@ in
     ])
     (row "`yen.aspects.<a>`: one feature" [
       (src "vic/vcs/git.nix" "yen.aspects.git = {" "git")
-      (src "hardware/kvm.nix" "yen.aspects.kvm-amd = {" "kvm-amd")
+      (src "hardware/kvm.nix" "yen.aspects.kvm = {" "kvm")
       (src "topology/machine.nix" "yen.aspects.hostname = {" "hostname")
     ])
     (row "`at`: where an aspect is active" [
@@ -74,7 +74,7 @@ in
     (row "roles from data: a fact test, no host file names them" [
       (src "roles/roles.nix" "(s: s.trusted)" "trusted: a fact the host file states")
       (src "kits/github-runner.nix" "(below member)" "ci-runner: a member of kit github-runner below")
-      (src "roles/roles.nix" "yen.aspects.installer.at = linuxWhere" "installer: form iso")
+      (src "roles/roles.nix" "yen.aspects.installer.at = hostWhere" "installer: form iso")
       (src "forms/wsl.nix" "(s: s.form == \"wsl\")" "wsl: form wsl")
       (src "hosts/autoinclude.nix" "builtins.pathExists (dir h)" "autoinclude: a hosts/<name>/_nixos dir")
     ])
@@ -83,7 +83,7 @@ in
         "all [ vic-headless (not (within installer)) ]"
       )
       (src "platforms/microvm.nix" "(below yen.kinds.guest)" "below guest")
-      (src "hardware/kvm.nix" "(s: s.cpu == \"amd\")" "s: s.cpu == \"amd\"")
+      (src "hardware/kvm.nix" "(s: s.cpu != null)" "s: s.cpu != null")
       (src "platforms/microvm.nix" "yen.lib.pointing \"on\" yen.guest" "pointing \"on\" guest")
     ])
     (row "sinks and their reduce" [

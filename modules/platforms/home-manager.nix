@@ -6,6 +6,7 @@ let
     all
     within
     below
+    holds
     ;
   inherit (yen.helpers) place linux;
   user = yen.kinds.user;
@@ -63,7 +64,7 @@ in
           p = place scope;
         in
         # a declared home owns its name: host nargun's user would clash with home nargun (vix: fold conflict)
-        lib.optionalAttrs (p.kind == "home" || p.kind != "mac" && !(yen.home ? ${p.name})) {
+        lib.optionalAttrs (holds yen.kinds.home p || !holds yen.kinds.mac p && !(yen.home ? ${p.name})) {
           homeConfigurations."${user.name}@${p.name}" = p.channel.home-manager.lib.homeManagerConfiguration {
             pkgs = yen.helpers.pkgsOf p;
             modules = homeManager;

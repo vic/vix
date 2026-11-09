@@ -9,12 +9,7 @@
 { yen, lib, ... }:
 let
   # a machine or home: the places a query names
-  place = yen.lib.oneOf [
-    yen.kinds.host
-    yen.kinds.mac
-    yen.kinds.guest
-    yen.kinds.home
-  ];
+  place = yen.lib.oneOf yen.helpers.places;
   activeAt = r: id: lib.filter (n: r.active.${n}.${id}) (lib.attrNames r.active);
   # the ids of the place p and of each scope below it
   under =

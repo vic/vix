@@ -2,7 +2,7 @@
 { yen, inputs, ... }:
 {
   yen.aspects.enthium = {
-    at = yen.helpers.linuxWhere (s: builtins.elem "enthium" s.layouts);
+    at = yen.helpers.hostWhere (s: builtins.elem "enthium" s.layouts);
     flake-file.inputs.enthium = {
       url = "github:sunaku/enthium";
       flake = false;

@@ -16,13 +16,7 @@
         users.users.nixos.uid = 1001;
 
         isoImage.edition = lib.mkDefault config.networking.hostName;
-        networking.networkmanager.enable = true;
         networking.wireless.enable = lib.mkImageMediaOverride false;
-
-        hardware.bluetooth.enable = true;
-        hardware.bluetooth.powerOnBoot = true;
-        services.blueman.enable = true;
-        services.pulseaudio.enable = false;
       };
   };
 

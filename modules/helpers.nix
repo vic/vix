@@ -15,11 +15,11 @@ in
       yen.kinds.host
       yen.kinds.guest
     ];
-    # a linux machine where a fact holds: `at = yen.helpers.linuxWhere (s: s.gpu == "nvidia");`
-    linuxWhere =
+    # a host where a hardware fact holds (topology/machine.nix): `at = yen.helpers.hostWhere (s: s.gpu == "nvidia");`
+    hostWhere =
       p:
       all [
-        yen.helpers.linux
+        yen.kinds.host
         p
       ];
     places = yen.helpers.machines ++ [ yen.kinds.home ];

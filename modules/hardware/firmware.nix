@@ -2,7 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.all-firmware = {
-    at = yen.helpers.linuxWhere (s: s.firmware == "all");
+    at = yen.helpers.hostWhere (s: s.firmware == "all");
     unfree = [
       "b43-firmware"
       "broadcom-bt-firmware"

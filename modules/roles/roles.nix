@@ -7,7 +7,7 @@ let
     within
     opt
     ;
-  inherit (yen.helpers) linuxWhere places;
+  inherit (yen.helpers) hostWhere places;
   # a user under a scope holding the role, with no guest in between that lacks it (a guest is its own machine).
   inRole =
     role:
@@ -27,7 +27,7 @@ in
   yen.kinds.home.fields.graphical = opt lib.types.bool false; # a home has no desktops to derive it from
 
   yen.aspects.graphical.at = [
-    (linuxWhere (s: s.desktops != [ ] || s.form == "wsl")) # gui apps, gui dotfiles
+    (hostWhere (s: s.desktops != [ ] || s.form == "wsl")) # gui apps, gui dotfiles
     (all [
       yen.kinds.mac
       (s: s.workstation)
@@ -37,7 +37,7 @@ in
       (s: s.graphical)
     ])
   ];
-  yen.aspects.installer.at = linuxWhere (s: s.form == "iso"); # an iso image: no heavy home packages
+  yen.aspects.installer.at = hostWhere (s: s.form == "iso"); # an iso image: no heavy home packages
   # holds vic's secrets: sops, ssh keys
   yen.aspects.trusted.at = all [
     places

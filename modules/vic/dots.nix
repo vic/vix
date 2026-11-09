@@ -11,13 +11,16 @@ let
         path = ./dots + "/${path}";
         name = "dots-" + builtins.replaceStrings [ "/" ] [ "-" ] path;
       };
+  withUsers = yen.lib.derive (yen.lib.maybe lib.types.str) (
+    m: if m.users == [ ] then null else "/home/vic/hk/vix"
+  );
 in
 {
   # absolute path of the vix checkout on this machine or home: its dotfiles link live into it (null: store copies).
-  # a host or mac with users has it at the usual place (a guest has no checkout); an explicit value, null too, wins.
-  yen.kinds.machine.fields.checkout = yen.lib.derive (yen.lib.maybe lib.types.str) (
-    m: if m.kind == "guest" || m.users == [ ] then null else "/home/vic/hk/vix"
-  );
+  # a host or mac with users has it at the usual place; an explicit value, null too, wins. A guest or a home states its own.
+  yen.kinds.host.fields.checkout = withUsers;
+  yen.kinds.mac.fields.checkout = withUsers;
+  yen.kinds.guest.fields.checkout = yen.lib.maybe lib.types.str;
   yen.kinds.home.fields.checkout = yen.lib.maybe lib.types.str;
 
   # a feature gives { "<home.file key>" = "<path relative to modules/vic/dots>"; } for each dotfile it owns.

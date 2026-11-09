@@ -21,12 +21,7 @@ let
 in
 {
   yen.queries.freePort = {
-    params.place = yen.lib.oneOf [
-      yen.kinds.host
-      yen.kinds.mac
-      yen.kinds.guest
-      yen.kinds.home
-    ];
+    params.place = yen.lib.oneOf yen.helpers.places; # a machine or home
     answer = { result, place }: answerOf place (map (p: p.port) (yen.helpers.portsOf result place));
   };
 }
