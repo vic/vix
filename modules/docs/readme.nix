@@ -8,6 +8,37 @@
 }:
 let
   whole.graph = true; # a tree request: the whole fleet, with its data
+  # README links (yen docs.links): a part marks each link with its spec; aspect readme-links gives each spec to the fleet
+  # `links` sink, which finds its line (a needle that is gone is an error record); the README puts the found link in.
+  sep = builtins.fromJSON ''"\u001f"''; # toJSON escapes it: no spec holds the separator
+  mark =
+    dir: file: needle: text:
+    sep
+    + builtins.toJSON {
+      file = dir + file;
+      inherit needle text;
+    }
+    + sep;
+  linked =
+    map
+      (
+        p:
+        p {
+          src = mark "modules/";
+          top = mark "";
+        }
+      )
+      [
+        (import ./_readme-tour.nix)
+        (import ./_readme-uses.nix)
+      ];
+  # split on the separator: the odd parts are specs, the others text
+  specsOf = t: lib.ifilter0 (i: _: lib.mod i 2 == 1) (lib.splitString sep t);
+  withLinks =
+    links: t:
+    lib.concatStrings (
+      lib.imap0 (i: s: if lib.mod i 2 == 1 then links.${s} else s) (lib.splitString sep t)
+    );
   # README parts: plain `_` files (import-tree skips them)
   vocab = import ./_vocabulary.nix;
   vocabDirs = import ./_vocabulary-dirs.nix;
@@ -83,59 +114,70 @@ let
   '';
   # README.md of the fleet, its CI jobs and the runner of each system; each job shows its runner
   readmeOf =
-    fleet: jobs: runners:
+    fleet: jobs: runners: links:
     let
       inherit (mapOf fleet) mermaid structure;
       ciJobs = lib.mapAttrs (_: j: j // { runner = runners.${j.system}.label or null; }) jobs;
     in
-    lib.concatStringsSep "\n" [
-      (introOf fleet)
-      (import ./_readme-tour.nix)
-      (import ./_readme-uses.nix)
-      (commandsOf fleet)
-      structure
-      (import ./_readme-data.nix {
-        yen = fleet;
-        inherit lib mermaid ciJobs;
-      })
-      (import ./_readme-wiring.nix {
-        yen = fleet;
-        inherit
-          lib
-          mermaid
-          ciJobs
-          runners
-          ;
-      })
-      (import ./_readme-data-user.nix {
-        yen = fleet;
-        inherit lib mermaid;
-      })
-      (import ./_readme-capabilities.nix {
-        yen = fleet;
-        inherit lib mermaid inputs;
-        engine = (import inputs.yen).lib;
-      })
-      (fold "Vocabulary: kinds, sinks, tiers, roles" (
-        import ./_readme-vocab.nix {
+    lib.concatStringsSep "\n" (
+      [ (introOf fleet) ]
+      ++ map (withLinks links) linked
+      ++ [
+        (commandsOf fleet)
+        structure
+        (import ./_readme-data.nix {
           yen = fleet;
-          inherit lib vocab;
-        }
-      ))
-      (fold "Directory structure" (
-        import ./_readme-dirs.nix {
+          inherit lib mermaid ciJobs;
+        })
+        (import ./_readme-wiring.nix {
           yen = fleet;
-          inherit vocabDirs;
-        }
-      ))
-      (fold "Recipes: add a host, feature, env, ssh host, secret, port" (
-        import ./_readme-recipes.nix { yen = fleet; }
-      ))
-      open
-      (fold "History" history)
-    ];
+          inherit
+            lib
+            mermaid
+            ciJobs
+            runners
+            ;
+        })
+        (import ./_readme-data-user.nix {
+          yen = fleet;
+          inherit lib mermaid;
+        })
+        (import ./_readme-capabilities.nix {
+          yen = fleet;
+          inherit lib mermaid inputs;
+          engine = (import inputs.yen).lib;
+        })
+        (fold "Vocabulary: kinds, sinks, tiers, roles" (
+          import ./_readme-vocab.nix {
+            yen = fleet;
+            inherit lib vocab;
+          }
+        ))
+        (fold "Directory structure" (
+          import ./_readme-dirs.nix {
+            yen = fleet;
+            inherit vocabDirs;
+          }
+        ))
+        (fold "Recipes: add a host, feature, env, ssh host, secret, port" (
+          import ./_readme-recipes.nix { yen = fleet; }
+        ))
+        open
+        (fold "History" history)
+      ]
+    );
 in
 {
+  # a reduce: link specs to `{ <spec> = "[`text`](file#L<n>)"; }`, files read from the repo root
+  yen.kinds.fleet.sinks.links.reduce = yen.lib.batteries.docs.links { root = ../..; };
+  yen.aspects.readme-links = {
+    at = yen.fleet.vix;
+    cycle =
+      { ... }:
+      {
+        links = map (s: { name = s; } // builtins.fromJSON s) (lib.concatMap specsOf linked);
+      };
+  };
   yen.aspects.readme = {
     at = yen.system.x86_64-linux;
     cycle =
@@ -144,15 +186,16 @@ in
         scope,
         ci-jobs,
         runners,
+        links,
         ...
       }:
       {
         tree = [ whole ];
         files = [
           {
-            files.file."README.md".text = readmeOf (tree.select whole) (lib.head (ci-jobs ++ [ { } ])) (
-              lib.head (runners ++ [ { } ])
-            );
+            files.file."README.md".text = readmeOf (tree.select whole) (lib.head (ci-jobs ++ [ { } ])) (lib.head
+              (runners ++ [ { } ])
+            ) (lib.head links);
           }
         ];
         # the structure views as JSON, for tools: `nix build .#fleet-ir`

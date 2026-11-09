@@ -1,6 +1,7 @@
 # readme tour: each yen construct vix uses, linked to the line that uses it.
+# src and top: link markers (readme.nix): `src file needle text` for a file of modules/, `top` for one at the repo root.
+{ src, top }:
 let
-  inherit (import ./_src.nix) src top;
   row = what: links: "| ${what} | ${builtins.concatStringsSep ", " links} |";
 in
 ''

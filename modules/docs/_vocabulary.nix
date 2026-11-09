@@ -29,6 +29,7 @@
     jobs = "fleet: the jobs of ci.yml, merged; github.workflow writes the file";
     flake-file = "this flake.nix: the inputs each aspect uses";
     files = "repo files (this README, ci.yml) built by sini/files";
+    links = "fleet: README links to the line of a needle (yen docs.links); a needle that is gone is an error record";
     packages = "`packages.<sys>`: own packages, vim profiles, write-files";
     devshells = "`devShells.<sys>`: one per env, and the maintainer shell";
     formatter = "`formatter.<sys>` (treefmt, `nix fmt`); reduce `one`: a second formatter is an error record";

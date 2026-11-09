@@ -34,7 +34,7 @@ yen has four words: kinds, scopes, aspects, sinks. Each row links to the line in
 | errors as data: an `errors` key gives error records, no throw | [`a secret file no instance owns`](modules/topology/secrets.nix#L67), [`a proxyJump cycle`](modules/topology/ssh-hosts.nix#L90), [`0 or 2+ runners on a system`](modules/flake/ci.nix#L44), [`frodo wipeRoot guards`](modules/hosts/frodo/impermanence.nix#L47), [``one` with two admins`](modules/platforms/accounts.nix#L55) |
 | `yen.helpers`: shared values | [`helpers`](modules/helpers.nix#L7), [`place`](modules/helpers.nix#L27), [`sopsSecrets`](modules/helpers.nix#L35) |
 | flake-file: inputs per aspect | [`vix-flake`](modules/flake/flake-file.nix#L41), [`env-rust`](modules/envs/langs.nix#L60) |
-| files: generated repo files | [`the files sink`](modules/flake/files.nix#L5), [`this README`](modules/docs/readme.nix#L153), [`ci.yml`](modules/flake/ci-workflow.nix#L75) |
+| files: generated repo files | [`the files sink`](modules/flake/files.nix#L5), [`this README`](modules/docs/readme.nix#L196), [`ci.yml`](modules/flake/ci-workflow.nix#L75) |
 | graphs (`yen.lib.graphs`) | [`sccs: ssh jumps`](modules/topology/ssh-hosts.nix#L97), [`transpose, nodesOf: flake follows`](modules/agent/invariants.nix#L179) |
 | invariants: Datalog over the facts | [`invariants`](modules/agent/invariants.nix#L77), [`runners-no-users`](modules/agent/invariants.nix#L103), [`unique-port`](modules/agent/invariants.nix#L140), [`follows-declared`](modules/agent/invariants.nix#L173) |
 | stored queries and uKanren synthesis | [`stored queries`](modules/agent/queries.nix#L39), [`portsOf`](modules/agent/queries.nix#L23), [`unfreeOn`](modules/agent/queries.nix#L52), [`freePort: a uKanren finite domain`](modules/agent/synthesis.nix#L8), [`a `ports` element`](modules/vic/ai/headroom.nix#L34) |
@@ -316,6 +316,7 @@ flowchart LR
   n105bdfb4bb("homeManager")
   nb1ac840462("infra")
   n92ad230904("jobs")
+  n7593b22b31("links")
   ne192466e57("login-shells")
   n782e55e2e1("nix-features")
   na788f0f454("nixos")
@@ -444,6 +445,7 @@ flowchart LR
 | `homeManager` | 52 | export, user | 614 |
 | `flake-file` | 30 | fleet | 235 |
 | `nvf` | 41 | vim | 183 |
+| `links` | 1 | fleet | 163 |
 | `nixos` | 34 | guest, home, host | 141 |
 | `dots` | 10 | user | 108 |
 | `claude-allow` | 8 | user | 104 |
@@ -514,6 +516,7 @@ flowchart LR
   ne21a86cbf3("homeManager")
   n2f24ae0bfb("infra")
   n049462e440("jobs")
+  ncf7fef0f82("links")
   nba6d62a856("login-shells")
   n9a8813de3c("nix-features")
   n011dfa1a2c("nixos")
@@ -536,6 +539,7 @@ flowchart LR
   n0d07ea97e1 -->|"1"| n597869ba2d
   n0d07ea97e1 -->|"5"| nd64b44e53d
   n0d07ea97e1 -->|"3"| n049462e440
+  n0d07ea97e1 -->|"163"| ncf7fef0f82
   n0d07ea97e1 -->|"1"| ndc260b07ca
   n8df93cc983 -->|"2"| nd64b44e53d
   n8df93cc983 -->|"2"| n9a8813de3c
@@ -610,6 +614,7 @@ flowchart LR
   ne21a86cbf3 -->|"573"| naf777705f2
   n2f24ae0bfb -->|"9"| n0d07ea97e1
   n049462e440 -->|"3"| n0d07ea97e1
+  ncf7fef0f82 -->|"163"| n0d07ea97e1
   nba6d62a856 -->|"1"| n25061baf77
   n9a8813de3c -->|"2"| n8df93cc983
   n9a8813de3c -->|"9"| n91a43a88c2
@@ -1143,7 +1148,7 @@ flowchart LR
 
 ## Counts
 
-98 scopes, 20 kinds, 217 aspects, 2124 routed elements.
+98 scopes, 20 kinds, 218 aspects, 2287 routed elements.
 A kind with 0 scopes is data: nothing spawns it.
 
 | Kind | Fields | Spawns | Sinks | Scopes |
@@ -1153,7 +1158,7 @@ A kind with 0 scopes is data: nothing spawns it.
 | `emacs` | `bins`, `bootstrap`, `configDots`, `daemon`, `fish`, `initDir`, `wrapper` |  |  | 0 |
 | `env` | `langs` |  | `env-packages` | 18 |
 | `export` | `user` | `user` | `homeManager` | 1 |
-| `fleet` |  | `export`, `home`, `host`, `mac`, `secret`, `ssh-host`, `system` | `caches`, `checks`, `ci-jobs`, `exports`, `files`, `flake-file`, `infra`, `jobs`, `out`, `runners`, `served`, `shared-pkgs`, `sops`, `ssh-blocks` | 1 |
+| `fleet` |  | `export`, `home`, `host`, `mac`, `secret`, `ssh-host`, `system` | `caches`, `checks`, `ci-jobs`, `exports`, `files`, `flake-file`, `infra`, `jobs`, `links`, `out`, `runners`, `served`, `shared-pkgs`, `sops`, `ssh-blocks` | 1 |
 | `guest` | `addr`, `channel`, `checkout`, `ciBroken`, `envs`, `impermanence`, `macAddress`, `on`, `sharedPkgs`, `stateVersion`, `system`, `trusted`, `users`, `workspace`, `workstation` | `user` | `caches`, `nix-features`, `nixos`, `os`, `persist`, `ports`, `unfree` | 2 |
 | `home` | `channel`, `checkout`, `ciBroken`, `envs`, `graphical`, `on`, `system`, `trusted`, `user` | `user` | `nix-features`, `nixos`, `os`, `persist`, `ports`, `primary-user`, `secrets`, `unfree` | 2 |
 | `host` | `autologin`, `channel`, `checkout`, `ciBroken`, `cpu`, `desktops`, `envs`, `firmware`, `form`, `gpu`, `impermanence`, `keyboard`, `layouts`, `sharedPkgs`, `stateVersion`, `system`, `trusted`, `users`, `wifi`, `workstation` | `guest`, `home`, `member`, `user` | `caches`, `nix-features`, `nixos`, `os`, `persist`, `ports`, `primary-user`, `secrets`, `unfree` | 9 |
@@ -1191,6 +1196,7 @@ A kind with 0 scopes is data: nothing spawns it.
 | `homeManager` | `user` | `export`, `user` | 639 |
 | `infra` | `host` | `fleet` | 9 |
 | `jobs` | `fleet` | `fleet` | 3 |
+| `links` | `fleet` | `fleet` | 163 |
 | `login-shells` | `user` | `mac` | 1 |
 | `nix-features` | `guest`, `host`, `mac` | `guest`, `host`, `mac` | 13 |
 | `nixos` | `guest`, `host`, `member`, `user` | `guest`, `home`, `host` | 155 |
@@ -1278,7 +1284,7 @@ flowchart LR
 | Prefix | Trust | Aspects |
 |---|---|---|
 | `agent/` | 1 | 2: `rdf-pack`, `yen-mcp-claude` |
-| `modules/` | 3 | 193 |
+| `modules/` | 3 | 194 |
 | `vic/ai/` | 2 | 22 |
 
 **Knowledge pack** (`out.rdfPack`, [agent/rdf.nix](modules/agent/rdf.nix)): the sha256 and count of the routing graph
@@ -1290,7 +1296,7 @@ as sorted N-Triples (the same in every file order), and SHACL shapes from the sc
 Reduce strategies: `elements`, `flat`, `list`, `merge`, `one`, `set`. Change programs (`yen.lib.program`): `dryRun`, `opErrors`, `toModule`, `validate`.
 Graphs (`yen.lib.graphs`): `cycles`, `fromEdges`, `layers`, `nodesOf`, `of`, `paths`, `reach`, `reachers`, `sccs`, `shortest`, `topo`, `transpose`.
 
-**The cycle form** (`cycle = { tree, ... }: …`): `kits-contract`, `rdf-pack`, `readme`, `ssh-jumps`, `vic-emacs`, `vm-host`.
+**The cycle form** (`cycle = { tree, ... }: …`): `kits-contract`, `rdf-pack`, `readme`, `readme-links`, `ssh-jumps`, `vic-emacs`, `vm-host`.
 
 <details><summary>Vocabulary: kinds, sinks, tiers, roles</summary>
 
@@ -1335,6 +1341,7 @@ An element goes to the nearest ancestor-or-self scope that has the sink. A sink 
 | `flake-file` | `fleet` | `merge` | `out` | this flake.nix: the inputs each aspect uses |
 | `infra` | `fleet` | `merge` | `out` | fleet: facts per host from its data; `checks.x86_64-linux.infra-<host>` compares them with the built system |
 | `jobs` | `fleet` | `merge` | `files` | fleet: the jobs of ci.yml, merged; github.workflow writes the file |
+| `links` | `fleet` | `custom` |  | fleet: README links to the line of a needle (yen docs.links); a needle that is gone is an error record |
 | `out` | `fleet` | `merge` |  | flake outputs |
 | `runners` | `fleet` | `custom` |  | fleet: `{ <system> = { system; machine; label; }; }`, the GitHub runner of each system, claimed by the member of kit github-runner on it |
 | `served` | `fleet` | `elements` |  | fleet: every user's ports with the scope that serves them (`elements`); ssh tunnels forward from it |
@@ -1381,7 +1388,7 @@ An element goes to the nearest ancestor-or-self scope that has the sink. A sink 
 | role `on-trusted` | a user within `trusted`, no untrusted guest between |
 | role `trusted` | machines and homes with `trusted = true`: they hold vic's secrets |
 
-217 aspects live under `modules/`; `yen.aspects.<name>` each.
+218 aspects live under `modules/`; `yen.aspects.<name>` each.
 Active nowhere (empty `at`, or a marker no scope matches): `frodo-wipe-root`, `frodo-wipe-user`, `gnome-desktop`, `laptop-thermald`, `shared-pkgs`, `shared-pkgs-no-docs`, `vic-rdesk`, `vic-vini-dashboards`, `vim-avante`, `vix-rdesk`.
 
 </details>
