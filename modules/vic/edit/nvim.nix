@@ -2,7 +2,7 @@
 { yen, ... }:
 let
   profiles = builtins.attrNames yen.vim;
-  own = out: pkgs: out.packages.${pkgs.stdenv.hostPlatform.system}; # this flake's packages (vim profiles)
+  inherit (yen.helpers) own; # this flake's packages (vim profiles)
 in
 {
   yen.aspects.vic-nvim = {

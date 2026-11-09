@@ -14,9 +14,8 @@ let
   onSystem = system: e: e // { inherit system; };
 in
 {
-  # machines and homes list the envs their users get
-  yen.kinds.machine.fields.envs = envs;
-  yen.kinds.home.fields.envs = envs;
+  # a place (machine or home) lists the envs its users get
+  yen.kinds.place.fields.envs = envs;
   yen.kinds.system.spawns.env = s: lib.mapAttrs (_: onSystem s) yen.env; # one env scope per system: its devshell
   # a user on a machine that lists an env gets its own scope of it: its packages land in the user's home
   yen.kinds.user.spawns.env =

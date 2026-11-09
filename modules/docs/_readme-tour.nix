@@ -21,8 +21,11 @@ in
       (src "editors/vim.nix" "yen.kinds.vim = {" "vim")
     ])
     (row "fields and types" [
-      (src "topology/machine.nix" "system = yen.kinds.system;" "a ref field")
-      (src "topology/machine.nix" "channel = opt yen.kinds.channel" "opt (a default)")
+      (src "topology/place.nix" "system = yen.kinds.system;" "a ref field")
+      (src "topology/place.nix" "channel = opt yen.kinds.channel" "opt (a default)")
+      (src "topology/machine.nix" "yen.kinds.machine.fields = yen.kinds.place.fields //"
+        "fields from another kind"
+      )
       (src "topology/machine.nix" "wifi = maybe" "maybe (null)")
       (src "topology/machine.nix" "users = opt (listOf" "listOf, enum, attrsOf: yen.lib types")
       (src "topology/ssh-hosts.nix" "fwd = is" "is (any check)")

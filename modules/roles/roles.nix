@@ -23,12 +23,8 @@ let
     ];
 in
 {
-  # facts a host or home file states
-  yen.kinds.machine.fields.trusted = opt lib.types.bool false;
-  yen.kinds.home.fields = {
-    trusted = opt lib.types.bool false;
-    graphical = opt lib.types.bool false; # a home has no desktops to derive it from
-  };
+  # a fact a home file states
+  yen.kinds.home.fields.graphical = opt lib.types.bool false; # a home has no desktops to derive it from
 
   yen.aspects.graphical.at = [
     (linuxWhere (s: s.desktops != [ ] || s.form == "wsl")) # gui apps, gui dotfiles

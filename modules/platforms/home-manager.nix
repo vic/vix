@@ -6,7 +6,6 @@ let
     all
     within
     below
-    opt
     ;
   inherit (yen.helpers) place linux;
   user = yen.kinds.user;
@@ -26,10 +25,9 @@ let
 in
 {
   yen.kinds.home = {
-    fields = {
+    # a standalone home is a place (topology/place.nix) of one user
+    fields = yen.kinds.place.fields // {
       inherit user;
-      system = yen.kinds.system;
-      channel = opt yen.kinds.channel yen.channel.unstable;
       # the host this home lives on (Den #739): it reads the host's data, and builds its own homeConfigurations
       on = yen.lib.maybe yen.kinds.host;
     };

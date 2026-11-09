@@ -3,10 +3,10 @@
   top = {
     agent = "invariants, stored queries, uKanren synthesis, trust labels, the rdf pack and the MCP app for agents";
     checks = "flake checks over the built configs: platform packages, no gui on headless homes";
-    desktops = "desktop sessions (gnome, kde, niri, xfce), remote desktop, darwin defaults";
+    desktops = "desktop sessions (gnome, kde, niri, xfce), darwin defaults";
     docs = "this README: tour, graphs, vocabulary, recipes, open decisions";
     editors = "the vim and emacs kinds";
-    envs = "the env kind, vic's envs, and one aspect per language";
+    envs = "the env kind, vic's envs, and the tools of each language (one table)";
     flake = "flake plumbing: flake-file, files, outputs, ci, formatter, devshell";
     forms = "aspects that key on the machine form: iso, wsl, laptop, laptop power";
     hardware = "aspects that key on machine facts: cpu, gpu, wifi, keyboard, firmware";
@@ -16,7 +16,7 @@
     packages = "own packages and scripts";
     platforms = "how hosts, guests, macs and homes build, and their sinks: accounts, impermanence, ports";
     roles = "roles and vic's feature tiers";
-    topology = "the scope tree and its data: fleet, systems, channels, machines, users, workspaces, secrets, ssh hosts";
+    topology = "the scope tree and its data: fleet, systems, channels, places, machines, users, workspaces, secrets, ssh hosts; sinks shared by a group of kinds";
     vic = "vic's own features, by area (below)";
   };
   vic = {

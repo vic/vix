@@ -9,7 +9,7 @@
     homeManager =
       { out, pkgs, ... }:
       let
-        own = out.packages.${pkgs.stdenv.hostPlatform.system};
+        own = yen.helpers.own out pkgs;
       in
       {
         home.packages = [

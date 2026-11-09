@@ -20,8 +20,7 @@ let
   };
 in
 {
-  yen.kinds.machine.fields = ciFields;
-  yen.kinds.home.fields = ciFields;
+  yen.kinds.place.fields = ciFields;
 
   yen.kinds.fleet.sinks = {
     # { <system> = { system; machine; label; }; }: the runner machine of each system

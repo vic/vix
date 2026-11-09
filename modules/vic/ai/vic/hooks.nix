@@ -28,7 +28,7 @@
           type = "command";
           command = "bash \"${config.home.homeDirectory}/.claude/hooks/${script}\"";
         };
-        vicTools = out.packages.${pkgs.stdenv.hostPlatform.system}.vic-tools;
+        vicTools = (yen.helpers.own out pkgs).vic-tools;
         vic = lib.getExe' vicTools "vic";
         vicHook = args: {
           type = "command";
@@ -130,7 +130,7 @@
     homeLinux =
       { pkgs, out, ... }:
       let
-        vicTools = out.packages.${pkgs.stdenv.hostPlatform.system}.vic-tools;
+        vicTools = (yen.helpers.own out pkgs).vic-tools;
         quipu = pkgs.callPackage ../_pkgs/quipu.nix { src = inputs.quipu; };
       in
       {

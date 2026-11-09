@@ -34,9 +34,8 @@ let
       null;
 in
 {
-  yen.kinds.machine.fields = {
-    system = yen.kinds.system;
-    channel = opt yen.kinds.channel yen.channel.unstable;
+  # a machine is a place (topology/place.nix) with users and hardware facts
+  yen.kinds.machine.fields = yen.kinds.place.fields // {
     users = opt (listOf yen.kinds.user) [ ];
     # a facter report decides when the host file does not say (an explicit value, null too, wins)
     cpu = derive (maybe (enum [

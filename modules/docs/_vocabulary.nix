@@ -3,7 +3,8 @@
   kinds = {
     fleet = "root scope; it spawns every system, host, mac and home";
     system = "a nix system; it spawns one scope per vim profile and per env";
-    machine = "data: typed facts (cpu, form, desktops, users, envs) hosts, guests and macs copy";
+    place = "data: where a user's home lives (system, channel, envs, trusted); machines and homes copy it";
+    machine = "data: a place with users and typed facts (cpu, form, desktops) that hosts, guests and macs copy";
     host = "a NixOS machine: `nixosConfigurations.<host>`";
     guest = "a microvm on a host: its nixos goes into the host's `microvm.vms`";
     mac = "a nix-darwin machine: `darwinConfigurations.<mac>`";

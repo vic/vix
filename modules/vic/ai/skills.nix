@@ -8,13 +8,11 @@
 }:
 let
   skillRepo = src: skillDirs "${src}/skills";
-  # every subdirectory holding a SKILL.md, by name
+  # every subdirectory holding a SKILL.md, by name (yen's ai.skills finds them)
   skillDirs =
     dir:
-    lib.mapAttrs (name: _: "${dir}/${name}") (
-      lib.filterAttrs (name: type: type == "directory" && builtins.pathExists "${dir}/${name}/SKILL.md") (
-        builtins.readDir dir
-      )
+    lib.listToAttrs (
+      map (s: lib.nameValuePair s.name "${dir}/${s.name}") (yen.lib.batteries.ai.skills dir)
     );
 in
 {

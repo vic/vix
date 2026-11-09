@@ -1,6 +1,33 @@
-# rdesk: remote desktop tools. DISABLED (as in the old tree): `at` is empty, active nowhere.
+# rdesk: remote desktop, one feature with a system part (anydesk, firewall ports) and a home part (clients).
+# DISABLED (as in the old tree): both `at` are empty, active nowhere.
 { yen, ... }:
+let
+  ports = [
+    24800
+    6568
+    50001
+  ];
+in
 {
+  yen.aspects.vix-rdesk = {
+    at = [ ];
+    ports = map (port: {
+      inherit port;
+      what = "rdesk";
+    }) ports;
+    nixos =
+      { pkgs, ... }:
+      {
+        environment.systemPackages = [ pkgs.anydesk ];
+
+        networking.firewall = {
+          enable = true;
+          allowedTCPPorts = ports;
+          allowedUDPPorts = ports;
+        };
+      };
+  };
+
   yen.aspects.vic-rdesk = {
     at = [ ];
     unfree = [ "anydesk" ];
@@ -9,7 +36,7 @@
       { out, pkgs, ... }:
       {
         home.packages = [
-          out.packages.${pkgs.stdenv.hostPlatform.system}.vic-edge
+          (yen.helpers.own out pkgs).vic-edge
           pkgs.gsocket
         ];
       };

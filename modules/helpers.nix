@@ -24,19 +24,11 @@ in
       ];
     places = yen.helpers.machines ++ [ yen.kinds.home ];
     # nearest machine or home, ancestor-or-self; null at a scope above them
-    place =
-      s:
-      lib.findFirst (
-        x:
-        lib.elem x.kind [
-          "host"
-          "guest"
-          "mac"
-          "home"
-        ]
-      ) null s.rup;
+    place = s: lib.findFirst (yen.lib.holds yen.helpers.places) null s.rup;
     # a machine's users by name (spawns.user of host, guest, mac)
     usersOf = m: lib.listToAttrs (map (u: lib.nameValuePair u.name u) m.users);
+    # this flake's own packages for the system of `pkgs`: `(yen.helpers.own out pkgs).vic-tools`
+    own = out: pkgs: out.packages.${pkgs.stdenv.hostPlatform.system};
     # each flake's outputs for the system of `pkgs`: `(yen.helpers.perSystem pkgs inputs.jjui).packages.jjui`
     perSystem = pkgs: builtins.mapAttrs (_: v: v.${pkgs.stdenv.hostPlatform.system} or v);
     # sops-nix `secrets` of the secret refs rs, their data read from the fleet `sops` sink; `deploy = false` ones stay out
