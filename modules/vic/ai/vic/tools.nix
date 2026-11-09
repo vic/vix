@@ -41,7 +41,10 @@ in
         home.packages = [
           vicBin
           deepwiki
-          pkgs.ccusage
+          # shortcut: nixpkgs ccusage lacks zstd for zstd-sys (pkg-config finds no libzstd); drop once nixpkgs adds it
+          (pkgs.ccusage.overrideAttrs (o: {
+            buildInputs = o.buildInputs ++ [ pkgs.zstd ];
+          }))
           (yen.helpers.perSystem pkgs inputs.notebooklm-pack).packages.default
         ];
         programs.claude-code.mcpServers = {
