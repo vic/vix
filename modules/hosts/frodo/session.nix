@@ -47,8 +47,8 @@
         packages = [
           pkgs.chromium
           pkgs.flow-control
-          pkgs.lapce
           pkgs.nodejs
+          pkgs.pnpm
           pkgs.power-profiles-daemon
           pkgs.uv
         ];

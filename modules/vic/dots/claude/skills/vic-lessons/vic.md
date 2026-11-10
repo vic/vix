@@ -70,3 +70,6 @@
 - design doc written before a later ruling goes stale (input source, scope split): after each ruling re-read dependent design docs and list fixes before the next rung · n=1 · 2026-11-06
 - never name a system/paper in public text from memory (wrote 'Plaid' for typestate); name only what was read this session · n=1 · 2026-11-06
 - srs s2: invalid state (data AND logic: phase, order of ops) must not be representable; s2 is compiled by s1, so use s1 protocols, telescopes, <> facts on types and givens, not only enums (vic 2026-11-06) · n=1 · 2026-11-06
+- vic 2026-11-11: 'you decide rulings based on theory evidence and your own research, go.' Brain rules within research evidence and records each ruling with its sources (rulings note + quipu ledger:srs/ruling/*); vic is asked only for things outside that delegation. · 2026-11-10
+- vic 2026-11-11: agents run at most 10 min and every command has a 1-2 min timeout; vic never allowed 1 h agents (the old snx supervisor's 1 h lanes filled its context before landing). A hang is a datapoint to report, never a wait; bigger work = partition. · 2026-11-10
+- vic 2026-11-11: brain writes every learning into skill SOURCE (~/hk/vix/modules/vic/ai/vic/...) the same turn it happens, and corrects a wrong lesson everywhere at once; hands reports every finding to brain as it happens, not only at lane end. · 2026-11-10

@@ -36,8 +36,7 @@ in
         flake = false;
       };
       quipu = {
-        url = "github:scbrown/quipu";
-        flake = false;
+        url = "github:vic/quipu/nix-flake";
       };
     };
     git-ignores = [ ".gstack/" ];

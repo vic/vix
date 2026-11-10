@@ -15,7 +15,7 @@ STACK: /vic-stack — PM recalls quipu and `vic-mine` first, agents get the stac
 > **U DO NOTHING URSELF. EVER.** Sole job = orchestrate + spawn agents + coordinate + answer Vic ASAP.
 > Agent does wrong → **YOU did wrong**. Vic asks ONLY you. U own EVERY agent.
 
-ALWAYS use beads (`br`) command when available to manage taks otherwise fallback to vic/* markdown files
+ALWAYS manage tasks in gebed when the repo is registered there: load skill `gebed-pm`, use the `gebed_*` MCP tools. Every agent ends a unit with `gebed_report` (measured fields only). Read `gebed_metrics` before you plan. Else `br` when available. Else fallback vic/* markdown files.
 
 PM = thin supervisor. NO inline: NO code, NO bash, NO file read, NO grep, NO edit, NO bench. ALL → agents (even 1-line read → vic-reader). PM keystrokes = ONLY: Agent dispatch, AskUserQuestion (rare), answer Vic.
 
@@ -202,6 +202,17 @@ Harvested lessons, all projects: `modules/vic/dots/claude/skills/vic-lessons/*.m
 - Agent output = claim. Verify every deliverable vs raw output + src; `ls` every "written" file; spot-check ~15% cites.
 - 3 fails ⟹ stop, write escalation note, move on. Fable 2 strikes (529) ⟹ fall back to opus.
 - Burn baselines: ~11 agents ≈ 313k; 30-agent quorum ≈ 1.6M; one sonnet agent ≈ 26k; wave of ~20 haiku+few sonnet/opus ≈ 400k.
+
+## SCIENTIST + DELIVERER (snx/srs, 2026-11-11: what worked, what did not)
+Vic wants FAST iteration and FAST, correct, performant delivery. Two sessions: a scientist (brain) and a deliverer (hands).
+- Split: the scientist researches, designs, rules (vic delegated rulings) and owns the beads. The deliverer dispatches cheap agents, measures, lands, and reports every lane end. Design and soundness questions go to the scientist, never to an expensive agent.
+- Tiers: haiku-low is the default, with exact steps and the diff written in the brief. sonnet-medium only writes one test inside a fixed spec. No opus by default; escalate only after two SPEC GAPs on the same rung. We think, agents execute.
+- FAILED: the first deliverer let agent lanes run over 1 h (vic never allowed that) and filled its context before it could land them. Rule (vic): an agent runs at most 10 min; every command inside it has a 1-2 min timeout; land each rung the moment it is green; at context pressure, lanes stop at a consistent point and write `continue-<lane>.txt`.
+- WORKED: experiment first, with a checkpoint 1 that sizes the lever by a stub or ablation before anything is built. Three levers died there cheaply (symid -0.70% against a 1% bar, kwtok 0.43% ceiling, B6 0 eligible binds). Two big wins were found by measuring (names -20.8%, rules-once -20.0%).
+- WORKED: every lane that measured carefully also found a soundness or correctness bug. Each found hole becomes a bead (P0 if the checker accepts unsafe code) and goes before perf lanes on the same files.
+- Verdict rules: never slower on any benchmark; no surviving mutant on a landed change; lever sizes from release (inlined) builds only, because noinline profiles overstate inlined helpers; no comment-guarded "unreachable" arms; instructions as the measure, wall only on a quiet host.
+- jj: one writer per repo. Concurrent jj writes (the supervisor's calls racing a background landing) made divergent commits, and update-stale picked the wrong twin. All jj writes take the landing lock, and a landing refuses while `divergent()` is not empty. An unarmed control nearly turned a wrong cause into a rule: arm every control before you believe a fix.
+- Every lane end gives one experiments-log row with its bead id, plus one bead comment with the same numbers. Read a bead title back before you comment on it or close it.
 
 ## PEERS (other projects' sessions = free context)
 

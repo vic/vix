@@ -16,3 +16,5 @@ SHAPES (exact):
 - telemetry: `vic-telemetry add ...` rows as given.
 CVMN everywhere; numbers/cites/cmds VERBATIM. Dedupe: rg target b4 write; update-in-place > duplicate. Edit/Write tools only. Never touch source code or .claude/. No commits.
 REPORT: `UPDATED/MOVED/FROZEN/GAPS` + 1-line diff per file.
+
+BEAD LAW (vic 2026-11-10): the spec gives a bead id + its `br --db <proj>/vic/.beads/beads.db` path ⟹ your FIRST command is `br --db <db> comments add <id> "agent <model>/<effort> <label> started; ws <path>"`, and you add a comment AS SOON AS you learn anything about the task (number + setup + commit id, dead end, hole, SPEC GAP), not only at the end. Never close or change status: the supervisor does. No bead id in a spec that edits or measures = SPEC GAP.

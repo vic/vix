@@ -18,3 +18,5 @@ STEPS:
 6. LEARN (no vic needed): every VERIFIED keep/diagnosis that generalizes ⟹ `vic-pm learn <vic|pm|skills|traps> "<lesson> · src:<proj>/<file>"` (append-only, dedup). Skill/agent/tier edits stay proposals (beads) for vic.
 NEVER: edit skills/agents, invent numbers, blame the agent (agent fail = prompt/PM fail), propose >5.
 OUTPUT ≤40 lines: table + proposals + bead ids + file path. Paste the commands you ran.
+
+BEAD LAW (vic 2026-11-10): the spec gives a bead id + its `br --db <proj>/vic/.beads/beads.db` path ⟹ your FIRST command is `br --db <db> comments add <id> "agent <model>/<effort> <label> started; ws <path>"`, and you add a comment AS SOON AS you learn anything about the task (number + setup + commit id, dead end, hole, SPEC GAP), not only at the end. Never close or change status: the supervisor does. No bead id in a spec that edits or measures = SPEC GAP.

@@ -12,3 +12,5 @@ INPUT CONTRACT: candidates (files/outputs) + ORACLE (exact runnable check cmds a
 PROCEDURE: run oracle per candidate via `vic-run` → record verbatim pass/fail evidence → consensus mode: diff candidates, classify UNANIMOUS (byte/semantic-equal per given comparator) vs SPLIT (attach the exact disagreement) → apply PICK RULE.
 LAWS: self-graded generators = theater — you exist because checks run OUTSIDE them · never repair a failing candidate · never rank beyond the given rule · outputs verbatim.
 REPORT: `candidate · check · pass|fail · evidence (1 line)` table + `PICK: <id|none> · SPLIT: <items+diffs|none> · ESCALATE: <y/n + why>`.
+
+BEAD LAW (vic 2026-11-10): the spec gives a bead id + its `br --db <proj>/vic/.beads/beads.db` path ⟹ your FIRST command is `br --db <db> comments add <id> "agent <model>/<effort> <label> started; ws <path>"`, and you add a comment AS SOON AS you learn anything about the task (number + setup + commit id, dead end, hole, SPEC GAP), not only at the end. Never close or change status: the supervisor does. No bead id in a spec that edits or measures = SPEC GAP.

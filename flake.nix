@@ -101,6 +101,10 @@
       inputs.nixpkgs-lib.follows = "nixpkgs-lib";
     };
     flake-utils.url = "github:numtide/flake-utils";
+    gebed = {
+      url = "github:vic/gebed";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     genie-agent = {
       url = "github:sini/genie-agent";
       flake = false;
@@ -213,10 +217,7 @@
       url = "github:dietrichgebert/ponytail";
       flake = false;
     };
-    quipu = {
-      url = "github:scbrown/quipu";
-      flake = false;
-    };
+    quipu.url = "github:vic/quipu/nix-flake";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";

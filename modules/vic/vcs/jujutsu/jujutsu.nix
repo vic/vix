@@ -57,7 +57,7 @@ in
         home.packages = [
           (wrapped pkgs "jjui" jjui)
           (wrapped pkgs "majjit" majjit)
-          (wrapped pkgs "gojo" gojo)
+          # (wrapped pkgs "gojo" gojo)
           (inputs.nix-wrapper-modules.wrappers.jujutsu.wrap {
             inherit pkgs;
             settings = config.programs.jujutsu.settings;

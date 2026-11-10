@@ -3,6 +3,10 @@ name: br
 description: Use for task management, issue/epics tracking for working on all project tasks and whenever br command is available.
 ---
 
+## Gebed first (vic 2026-11-12)
+
+If the repo is registered in gebed, load skill `gebed-pm` and use the `gebed_*` MCP tools, not `br`. Every unit of work ends with `gebed_report`: `outcome` (required) plus measured fields only (`weight`, `complexity`, `minutes`, `attempts`, `tokens`, `costCents`, `testsPass`, `testsFail`, `confidence`). Unknown field: omit it, never send 0. Findings go in `findings`. If a tool says `gebed is not reachable`, say so in one line, use `br`, and report to gebed later.
+
 ## Beads Workflow Integration
 
 Where `.beads/` exists, the repo uses beads_rust (`br`/`bd`) for issue tracking. Issues are stored in `.beads/` and tracked in git.

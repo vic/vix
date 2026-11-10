@@ -63,10 +63,6 @@
       { pkgs, ... }:
       {
         home.packages = [
-          pkgs.helix
-          pkgs.lapce
-          pkgs.flow-control
-          pkgs.code-cursor
           pkgs.zed-editor
           pkgs.vscode
         ];

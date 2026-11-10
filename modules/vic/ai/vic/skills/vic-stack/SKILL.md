@@ -10,6 +10,7 @@ description: The vic agent stack (ALL projects, ALL agents) — what exists and 
 2. **ASK** (ircc) when the task touches another project: its session is the expert. Never re-derive what a peer knows.
 3. **WORK** w/ vic CLI (`vic-run`, `vic-recall`) + your tier rules.
 4. **SAVE** (quipu) verified results; **SHARE** (ircc) findings a peer needs.
+5. **TRACK** (gebed) bead status; `gebed_report` at every unit end, measured fields only (skill `gebed-pm`).
 
 ## QUIPU = shared memory (MCP `mcp__plugin_hm_quipu__*`, db ~/.local/share/quipu/quipu.db)
 - READ 1st: `quipu_ask {}` = catalog (`entity_facts` `references_to` `entities_of_type` ...). `quipu_query` SPARQL, label prefix scan:

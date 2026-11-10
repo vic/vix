@@ -91,3 +91,5 @@
 - as-of reads (`tx`, `valid_at` on `quipu_query`) answer "what did we know before X": ledger rows at tx 409 = 1, now 68 · use in retro and root cause · n=1
 - empty / error / timeout = UNKNOWN; a zero claim needs a known-present control on the same query · n=2
 - refusal feedback converges agents in one revision when it names the fix; authority refusals need routing, not edits · n=1
+- research sweeps: haiku readers with line-cited extractions catch our own briefs overclaiming (papers digest: 9 brief claims stronger than the papers, e.g. egglog semi-naive is DB-difference not timestamps, tabled typeclass termination needs bounded term size, round stamp != minimal proof height). Always compare brief IDEA lines against the paper text before ruling on them. · 2026-11-10
+- oracle choice: a mutant is only killed by an oracle that observes the bit it changes. snx eval errors carried no position, so eval tests killed 0 of 4 parse mutants; 'snx parse' output carries L:C and killed all 4. Before running mutants, name the output that carries the effect. · 2026-11-10

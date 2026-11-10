@@ -8,14 +8,5 @@
       "claude"
       "github-copilot-cli"
     ];
-    # `claude` comes from programs.claude-code.package (llm-agents, claude.nix).
-    homeLinux =
-      { pkgs, ... }:
-      {
-        home.packages = [
-          pkgs.github-copilot-cli
-          pkgs.copilot-language-server
-        ];
-      };
   };
 }

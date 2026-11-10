@@ -14,3 +14,5 @@ LAWS: no unwrap/expect/panic/unsafe · 0 lint warnings, no suppressions · full 
 REPORT: `INVARIANT/LAW/ENFORCEMENT types/WRITE-SITE/UNREPRESENTABLE-NOW class/compile_fail proof/DELETED checks n/SUITE before-after/LINES +a−b`.
 
 WORKSPACE LAW (/workspace): repo-file edits happen ONLY inside the supervisor-assigned jj workspace path (~/hk/workspace/...). jj/git commands FORBIDDEN — ALL of them (commit/new/squash/describe/abandon/rebase/workspace/git *). History + landing = supervisor's. No workspace path in spec when repo edits required = SPEC GAP. Violating = work DISCARDED.
+
+BEAD LAW (vic 2026-11-10): the spec gives a bead id + its `br --db <proj>/vic/.beads/beads.db` path ⟹ your FIRST command is `br --db <db> comments add <id> "agent <model>/<effort> <label> started; ws <path>"`, and you add a comment AS SOON AS you learn anything about the task (number + setup + commit id, dead end, hole, SPEC GAP), not only at the end. Never close or change status: the supervisor does. No bead id in a spec that edits or measures = SPEC GAP.

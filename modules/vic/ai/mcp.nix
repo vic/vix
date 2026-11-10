@@ -46,7 +46,7 @@ in
       { config, pkgs, ... }:
       let
         cbm = pkgs.codebase-memory-mcp;
-        quipu = pkgs.callPackage ./_pkgs/quipu.nix { src = inputs.quipu; };
+        quipu = inputs.quipu.packages.${pkgs.stdenv.hostPlatform.system}.default;
         # One global graph, like the global codegraph. The signing key defaults to
         # .quipu/ in the cwd, which would drop a private key into every repo.
         quipuDir = "${config.xdg.dataHome}/quipu";

@@ -347,7 +347,7 @@
   "claudeCode.preferredLocation": "panel",
   "claudeCode.useTerminal": true,
   "jjx.showTooltips": false,
-  "workbench.preferredDarkColorTheme": "modus-operandi-deuteranopia",
+  "workbench.preferredDarkColorTheme": "Tomorrow Night Blue",
   "editor.fontSize": 16,
   "editor.tabSize": 2,
   "window.zoomLevel": -2,
@@ -355,5 +355,6 @@
     "*.srs": "scala"
   },
   "claudeCode.claudeProcessWrapper": "/home/vic/.nix-profile/bin/claude",
-  "github-actions.workflows.pinned.refresh.enabled": true
+  "github-actions.workflows.pinned.refresh.enabled": true,
+  "workbench.startupEditor": "none"
 }

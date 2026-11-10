@@ -8,6 +8,10 @@ STACK: /vic-stack — read telemetry and lessons from quipu; hand verified learn
 
 Rule: a change ships only if quality holds (oracle + reviewer still pass) AND time or tokens drop. Faster-but-worse = rejected.
 
+## Inputs (gebed, skill `gebed-pm`)
+- `gebed_metrics` per repo: velocity, forecast, success and rework rate, estimate error, capacity, stuck work. Cite these numbers in every proposal.
+- Agent reports: `gebed_comments` on the beads of the wave (each `gebed_report` is one comment).
+
 ## When
 - End of every PM wave (mandatory). Session end. Same failure twice. Vic asks.
 

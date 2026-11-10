@@ -22,7 +22,7 @@ Agents forget quipu as context grows. The harness pushes the 3 most relevant rec
 4. Nix wiring (modules/vic/ai/vic/hooks.nix, same `out.packages...vic-tools` pattern r2 used):
    - UserPromptSubmit += `vic hook recall`; SubagentStart += `vic hook recall` (keep subagent-brief.sh).
    - Stop, SubagentStop += `vic hook mark`. PreCompact: keep pre-compact.sh FIRST (its exit 2 holds compaction), add `vic hook mark` after it.
-   - systemd user service + timer `vic-recall-build` (homeLinux): every 15 min + OnBootSec 2min, Nice 19, MemoryMax 512M, ExecStart `vic recall build`, PATH must contain quipu (use the same quipu package mcp.nix uses: modules/vic/ai/_pkgs/quipu.nix; find how mcp.nix gets it).
+   - systemd user service + timer `vic-recall-build` (homeLinux): every 15 min + OnBootSec 2min, Nice 19, MemoryMax 512M, ExecStart `vic recall build`, PATH must contain quipu (use the same quipu package mcp.nix uses: `inputs.quipu.packages.${system}.default`, the flake input `github:vic/quipu/nix-flake`).
 
 ## oracle (paste outputs)
 - TDD: failing tests first. Unit tests: label parse (good, bad, Other kind), TSV parse incl. the escapes you measured, scoring order (mistake beats evidence at equal tokens; project bonus), 600-byte cap, fail-open on garbage stdin. Each < 1 s.

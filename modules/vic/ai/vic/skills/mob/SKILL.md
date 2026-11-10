@@ -115,6 +115,8 @@ Evidence limits:
 
 ## Measurement (scrum master, per pm §5)
 
+- Gebed (vic 2026-11-12): each driver ends a task with `gebed_report` (`outcome`, `weight`, `complexity`, `minutes`, `attempts`, `tokens`, `costCents`, `testsPass`, `testsFail`; measured fields only). The scrum master reads `gebed_metrics` before each sprint plan. `<bead-id>` below = the gebed bead id. Skill `gebed-pm`.
+
 - Per item: est vs actual secs, tokens per member, outcome (`ok`, `accept`, `reject:<why>`, `killed`, `specgap`).
 - Per sprint: points done vs planned (burndown), tier mix (opus/sonnet/haiku share), fail% per class and tier.
 - Row: `vic-telemetry add <agent> <model> <tier> <secs> <tokens> <outcome> "<note>" <class> <est_secs> <bead-id>`. `<bead-id>` = the tracker item id (GH issue number or `vic-pm br` id).

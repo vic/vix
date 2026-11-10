@@ -4,7 +4,7 @@
 # The rest are verbatim scripts in ./hooks (installed at ~/.claude/hooks):
 # stop-gate (ctx >=70% + stale HANDOFF blocks stop once),
 # subagent-brief (worker contract), pre-compact (holds auto compaction <90%),
-# learn-loop.
+# learn-loop, evidence-gate (no source edit without a measured evidence ticket).
 {
   yen,
   inputs,
@@ -106,6 +106,16 @@
                 matcher = "Agent";
                 hooks = [ (hookOf "agent-tier-gate.sh") ];
               }
+              # the evidence rule, shown before every edit (context only)
+              {
+                matcher = "Edit|Write|MultiEdit|NotebookEdit";
+                hooks = [ (hookOf "dev-principle.sh") ];
+              }
+              # no source edit without an evidence ticket (repos that opt in with vic/evidence-gate.conf)
+              {
+                matcher = "Edit|Write|MultiEdit|NotebookEdit|Bash";
+                hooks = [ (hookOf "evidence-gate.sh") ];
+              }
             ];
             PostToolUse = [
               {
@@ -131,7 +141,7 @@
       { pkgs, out, ... }:
       let
         vicTools = (yen.helpers.own out pkgs).vic-tools;
-        quipu = pkgs.callPackage ../_pkgs/quipu.nix { src = inputs.quipu; };
+        quipu = inputs.quipu.packages.${pkgs.stdenv.hostPlatform.system}.default;
       in
       {
         systemd.user.services.vic-recall-build = {

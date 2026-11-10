@@ -39,7 +39,7 @@
       systems.url = "github:nix-systems/default";
     };
     claude-allow = [ "Bash(herdr *)" ];
-    homeManager =
+    homeManager = if true then {} else
       { pkgs, ... }:
       let
         herdr = (yen.helpers.perSystem pkgs inputs.llm-agents).packages.herdr;

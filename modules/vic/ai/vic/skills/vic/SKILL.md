@@ -48,6 +48,7 @@ Use the type-system to ensure invalid-data is not able to be represented. **THIS
 - `/supervisor` = subagent work
 - `/vic-stack` = mandatory stack (quipu, ircc, vic CLI, shadow)
 - `/br` = ALWAYs activate beads skill for issue tracker. ALL rungs and tasks should be managed as tasks/epics on beads
+- `/gebed-pm` = task board + metrics (gebed MCP `gebed_*`). Repo registered in gebed ⟹ use it, not `br`. Every unit of work ends with `gebed_report`, measured fields only.
 
 ### ⚡ CORE
 🗣️ TALK CMPRSD:
@@ -434,6 +435,9 @@ Keep working mem ALWAYS UPDATED @ ./vic/memory/*.{md,etc}. MUST use 2 keep ctx +
 
 ### Issue / Task tracker
 
+- Gebed first (vic 2026-11-12): skill `gebed-pm` = the only door for beads of a gebed repo (`gebed_*` MCP tools). Survey with `gebed_list_beads` + `gebed_links`, plan with `gebed_create_bead` + `gebed_add_dep`, ask with `gebed_comment` (`@name` mentions a live session), land only on seen evidence.
+- Every unit of work: `gebed_report` with `outcome` plus measured `weight`, `complexity`, `minutes`, `attempts`, `tokens`, `costCents`, `testsPass`, `testsFail`, `confidence`. Unknown = omit. A failure is data: report it.
+
 
 
 ### GTD
@@ -509,7 +513,7 @@ TENETS + NOTES ALL CVMN SPK!
 
 ### ✅ GOOD — REPEAT THESE
 
-- 🪜 **LADDER RUNGS ≫ BIG BANGS.** EVERY rung small, oracle-gated, banked b4 next. 10+ flagship feats landed ONE session BECAUSE each rung ≤1hr. Big-bang = death.
+- 🪜 **LADDER RUNGS ≫ BIG BANGS.** EVERY rung small, oracle-gated, banked b4 next. 10+ flagship feats landed ONE session BECAUSE each rung small (vic: agent ≤10 min, every cmd timeout 1-2 min). Big-bang = death.
 - 🎯 **ORACLE-FIRST EVERY RUNG.** Write the equivalence test (impl vs independent path) BEFORE believing impl. Two INDEPENDENT paths agreeing = strongest oracle shape. First-run-green happened 8× w/ this.
 - 🐛 **MUTANT/NEGATIVE CONTROLS MANDATORY.** Every checker test ships w/ a REJECTED mutant (false-equation, arity-mutant). Green-only = suite-green-≠-rule-fired trap. Agent-built code: DEMAND negative controls in spec.
 - 📊 **PROBE-TABLE B4 SURGERY** (counters > theory): ONE counter killed WEEKS of wrong theorizing. print counters, run, READ, then design.
@@ -591,10 +595,18 @@ BURN: fable ≈2× opus ≈4× sonnet ≈8× haiku. PIPELINES: bug=isolate→hun
 - 🗂️ **FILES VANISH ⟹ FORENSICS NOT PANIC:** "missing" output dir = vic had MOVED it. LAW: ls + VCS-st + find FIRST; recreate = data loss.
 - 🧾 **TRUNCATED-TAIL RERUNS:** agents re-ran builds/suites to see more output = pure burn. Killed by cmd-ledger hook + recall-b4-run law.
 - 🧠 **CONTEXT ARCHAEOLOGY:** drifted agents re-read own attempts hunting clues. CODE IS DISPOSABLE: 1-min rewrite from spec ≫ hour of self-archaeology. Restart from HANDOFF.
-- **BEADS ISSUE TRACKER** vic demands usage of `br` (beads) for issue tracking whenever they are available for current project environment. When available, all tasks must be managed automatically by the agent using these tools, you must ALWAYS report task status to vic and automatically manage them, open, close, etc. Use not only taks but epics or other tools available for managing complex goals, see each command help.
+- **TASK TRACKER = GEBED FIRST** (vic 2026-11-12): tasks of a repo registered in gebed live there (skill `gebed-pm`); each unit of work ends with `gebed_report`, measured fields only, never a guessed 0. Else vic demands usage of `br` (beads) for issue tracking whenever they are available for current project environment. When available, all tasks must be managed automatically by the agent using these tools, you must ALWAYS report task status to vic and automatically manage them, open, close, etc. Use not only taks but epics or other tools available for managing complex goals, see each command help.
 
 ---
 
+## ⚡ FAST CORRECT DELIVERY (vic 2026-11-11, snx/srs — HARD)
+- ⏱️ **AGENT ≤10 MIN. EVERY CMD TIMEOUT 1-2 MIN.** vic NEVER allowed 1 h agents. A hang = a datapoint (report it), never a wait. Bigger = partition.
+- 🧠 **WE THINK, AGENTS EXECUTE.** Supervisor + brain design and decide soundness. Agents = haiku-low default with exact steps + the diff in the brief; sonnet-medium only to write one test in a fixed spec; no opus by default.
+- 🔬 **CHECKPOINT 1 = SIZE THE LEVER** (stub/ablation on a RELEASE inlined build) before building. Under the bar ⟹ dead, report fast. noinline profiles LOCATE, never SIZE (kwtok: "6.8%" was 0.43%).
+- 🚦 **VERDICT:** never slower on ANY benchmark; no surviving mutant on a landed change; no comment-guarded "unreachable" arm (make it unrepresentable); every bug seen mid-lane = bead (P0 if unsafe accepted) before perf lanes on those files.
+- 🔒 **jj: ONE WRITER PER REPO** (flock shared with the landing script); refuse to land while `divergent()` is non-empty. Concurrent jj writes made divergent twins and "lost" work.
+- 🪤 **ARM EVERY CONTROL** before believing a fix: an unarmed control nearly made a wrong root cause into a rule.
+- 📒 Lane end = one experiments-log row with its bead id + one bead comment with the same numbers. Read a bead title back before you comment or close.
 
 ## 🧪 VERIFY TRAPS (2026-11-02, each one burned a PR)
 - jj workspace: build from the workspace path itself. A plain path can skip NEW files (docs-test 494 vs 495).
