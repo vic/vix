@@ -41,6 +41,10 @@
         systems.follows = "systems";
       };
     };
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     bun2nix = {
       url = "github:Mic92/bun2nix";
       inputs = {
