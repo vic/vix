@@ -1075,6 +1075,26 @@
         "type": "github"
       }
     },
+    "opencc": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795036325,
+        "narHash": "sha256-YInzHrZKgNwHyZE6wqSb6gMGOhdarS4yQnnWzmDakb4=",
+        "owner": "vic",
+        "repo": "opencc",
+        "rev": "72d328091f51f8f72b0905b555b1a464b96b3cb4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vic",
+        "repo": "opencc",
+        "type": "github"
+      }
+    },
     "ponytail": {
       "flake": false,
       "locked": {
@@ -1163,6 +1183,7 @@
         "notebooklm-pack": "notebooklm-pack",
         "nvf": "nvf",
         "one-skill-to-rule-them-all": "one-skill-to-rule-them-all",
+        "opencc": "opencc",
         "ponytail": "ponytail",
         "quipu": "quipu",
         "rust-overlay": "rust-overlay_2",

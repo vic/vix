@@ -347,7 +347,7 @@
   "claudeCode.preferredLocation": "panel",
   "claudeCode.useTerminal": true,
   "jjx.showTooltips": false,
-  "workbench.preferredDarkColorTheme": "Tomorrow Night Blue",
+  "workbench.preferredDarkColorTheme": "Palenight Theme",
   "editor.fontSize": 16,
   "editor.tabSize": 2,
   "window.zoomLevel": -2,
@@ -356,5 +356,6 @@
   },
   "claudeCode.claudeProcessWrapper": "/home/vic/.nix-profile/bin/claude",
   "github-actions.workflows.pinned.refresh.enabled": true,
-  "workbench.startupEditor": "none"
+  "workbench.startupEditor": "none",
+  "editor.wordWrapIndicator": true
 }

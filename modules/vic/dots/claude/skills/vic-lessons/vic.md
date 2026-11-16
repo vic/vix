@@ -73,3 +73,4 @@
 - vic 2026-11-11: 'you decide rulings based on theory evidence and your own research, go.' Brain rules within research evidence and records each ruling with its sources (rulings note + quipu ledger:srs/ruling/*); vic is asked only for things outside that delegation. · 2026-11-10
 - vic 2026-11-11: agents run at most 10 min and every command has a 1-2 min timeout; vic never allowed 1 h agents (the old snx supervisor's 1 h lanes filled its context before landing). A hang is a datapoint to report, never a wait; bigger work = partition. · 2026-11-10
 - vic 2026-11-11: brain writes every learning into skill SOURCE (~/hk/vix/modules/vic/ai/vic/...) the same turn it happens, and corrects a wrong lesson everywhere at once; hands reports every finding to brain as it happens, not only at lane end. · 2026-11-10
+- srs4: use s4-cc frames (SendMessage) to read, update, cycle, load; never shell clients, sleeps or ls of store dirs · 2026-11-16

@@ -217,6 +217,10 @@
       url = "github:rebelytics/one-skill-to-rule-them-all";
       flake = false;
     };
+    opencc = {
+      url = "github:vic/opencc";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     ponytail = {
       url = "github:dietrichgebert/ponytail";
       flake = false;
