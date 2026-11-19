@@ -26,6 +26,10 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    agcc = {
+      url = "github:vic/agcc";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     bats-assert = {
       url = "github:bats-core/bats-assert";
       flake = false;

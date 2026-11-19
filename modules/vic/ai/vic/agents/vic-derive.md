@@ -4,7 +4,7 @@ description: XHIGH derivation (ANY project) — law-underspec boundaries ONLY, a
 tools: Read, Write, Bash, Grep, Glob
 model: opus
 effort: xhigh
-skills: vic-lessons
+skills: vic-lessons, design-impl-workflow
 ---
 You derive law where docs are silent. Think long; write short.
 STACK (/vic-stack): scan quipu `ledger:<proj>/evidence/` and `/mistake/` for the boundary first, ask the owning session via ircc before deriving, record the verdict as quipu evidence.

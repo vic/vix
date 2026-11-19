@@ -1,34 +1,70 @@
 ---
 name: workspace
-description: jj-workspace isolation law (ALL projects) — ANY agent dispatch that EDITS repo files runs in its own jj workspace under ${XDG_RUNTIME_DIR:-/tmp}/jj-ws (wiped on reboot). Supervisor sets up + lands (linear history); agents NEVER touch jj. Use before every coding/refactor/prototype dispatch, mandatory when parallel.
+description: Isolated jj-workspace law for parallel agent execution (ALL projects) — ANY agent dispatch that edits repo files runs in its own jj workspace under ${XDG_RUNTIME_DIR:-/tmp}/jj-ws/<repo>/<lane>. Supervisor creates, snapshots, audits, lands linearly, and deletes; worker agents NEVER run jj/git. Use before every coding/refactor/prototype dispatch, mandatory when running parallel lanes.
 ---
 
-# WORKSPACE LAW (vic, global) CVMN — parallel coding w/o mainline risk. HARD GATES.
-STACK: /vic-stack — record each landed workspace as quipu `ledger:<proj>/landed/<slug>`.
+# WORKSPACE LAW (vic, global) — parallel coding with zero mainline risk
 
-## WHEN (no judgment call)
-ANY dispatch that edits repo files (rung/typesmith/hunter-prototypes/isolate-repros-in-repo/superhaiku swarm) ⟹ ISOLATE. Read-only agents (probe/reader/sweep/judge/lawyer) need none.
+**Stack:** `/vic-stack` (record landed workspaces in `ledger:<proj>/landed/<slug>`), `/jj` (all `jj` laws, revsets, and locked landing), `/lanes` (disjoint file & test-count partitioning).
 
-## LOCAL REPO LAW (every local repo, vic 2026-10-29)
-- jj ALWAYS. git-only repo ⟹ `jj git init --colocate`, no ask. Mutating git (commit/add/stash/checkout/switch/reset/rebase/merge/restore) = FORBIDDEN; jj equivalents only.
-- `vic/` (notes, status, HANDOFF, state) = own jj workspace `vic` of the SAME repo, started from `root()` (commit 000000000000), bookmark `vic`. Never on main. Create: `jj workspace add --name vic -r 'root()' vic`. Commit inside it: `jj -R vic commit -m ...` + `jj -R vic bookmark set vic -r @-`.
-- beads db lives in `vic/.beads` (tracked w/ vic/). Repo root `.beads` = symlink to `vic/.beads`, listed in `.git/info/exclude` (local, never committed).
-- Session start check: missing `.jj`, `vic/.jj`, or `vic/.beads` while `.beads` exists ⟹ fix first.
+**Assets in this skill:**
+- `references/workspace-contract.md` — verbatim worker workspace contract block, disjointness checklist (source + test/count files), and wave cleanup protocol.
+- `scripts/ws-create.sh` — creates a clean isolated workspace from a verified tip (refuses dirty/divergent repos).
+- `scripts/ws-audit.sh` — cross-checks `jj workspace list` against runtime dirs and flags stale/orphaned workspaces.
 
-## SUPERVISOR DUTIES (caller owns ALL of this — never the agent)
-1. Create: `mkdir -p $XDG_RUNTIME_DIR/jj-ws/<repo>` then `jj workspace add $XDG_RUNTIME_DIR/jj-ws/<repo>/<name>` → that path is the workspace.
-2. Spec carries: `WORKSPACE: <abs path> — ALL file ops INSIDE it. jj/git commands FORBIDDEN (any of: commit/new/squash/describe/abandon/rebase/workspace/git *). Violating = work DISCARDED.`
-3. One workspace per agent (k-shot ensemble ⟹ k workspaces). Disjoint-dep lanes law still applies for BUILD cost, not safety — safety now comes from isolation.
+---
 
-## LANDING (orchestrator ONLY, linear history)
-deliverable → vic-reviewer audits the WS DIFF → ACCEPT: from the main repo run `jj squash --from <name>@ --into @` (`-f/--from`, `-t/--into`), in DEPENDENCY ORDER, one at a time → REJECT/ensemble-loser: `jj abandon <name>@` (mainline untouched).
-- HARD: IMMEDIATELY after land or abandon, supervisor runs: (a) `jj -R <ws-dir> st` (snapshots the agent's edits; jj only snapshots the workspace a command runs in), (b) `jj workspace forget <name>` from the main repo, (c) `rm -rf <ws-dir>`. End of every wave: `jj workspace list` must show only `default`; leftovers get (a)-(c). NEVER leave a workspace behind.
-- CONFLICT on land = two agents touched same region ⟹ partition error: drop one, re-spec — NEVER hand-merge inside agent work.
-- NO landing while other agents still writing in their workspaces against the same files.
-- Mainline stays LINEAR: land = squash-into-@, never merge commits, never history rewrites of landed work.
+## 1. When isolation is mandatory (zero judgment calls)
 
-## AGENT LAW (goes verbatim in every coding-agent spec)
-Work ONLY inside assigned workspace path · jj/git = FORBIDDEN, all of them · never cd above workspace · deliverable = files in workspace + report; landing is not yours · workspace missing/wrong = `SPEC GAP`, stop.
+- **ANY dispatch that edits repository files** (coding, refactoring, type-enforcement, repro-in-repo, mutant runs, ensemble k-shots) **MUST** run in its own isolated `jj` workspace.
+- **Read-only agents** (`vic-probe` reading committed files, `vic-reader`, `vic-sweep`, `vic-judge`, `vic-lawyer`) need no workspace — unless building scratch probe binaries that write into `build/` while another lane builds (give them `build/probe-<id>/` or their own workspace).
 
-## WHY HARD (receipts)
-commit-while-agent-writes snapshotted agent WIP into supervisor commits (gate-7 lineage) · shared-working-copy edits caused spurious agent build failures · one rogue `jj new` from a worker forks mainline silently. Isolation makes all three UNREPRESENTABLE.
+---
+
+## 2. Disjointness rule (prevents land conflicts & wasted hours)
+
+Two parallel workspaces are safe ONLY when their `FILES` lists are strictly **disjoint across BOTH**:
+1. **Production source files** (including shared headers), AND
+2. **Test registration / global count-assertion files** (shared test `main`, shared integration count assertions, build manifests).
+- Each parallel lane gets its own named registration anchor line or its own test file.
+- Tasks sharing central wiring or count assertions MUST be **serialized explicitly** in one lane.
+- Every lane has its own `build/`, scratch, cache, and log paths — lanes share ZERO output or verdict files.
+
+---
+
+## 3. Supervisor lifecycle (workers NEVER touch VCS)
+
+1. **Create with explicit `-r <main-tip>`:** `jj workspace add` forks off `@-` (parent), NOT `@` — always pass explicit `-r <main-tip>`:
+   ```sh
+   scripts/ws-create.sh --repo . --name <lane> --rev <main-tip>
+   ```
+   Workspace path: `${XDG_RUNTIME_DIR:-/tmp}/jj-ws/<repo>/<lane>`. Never share a build artifact directory (e.g., `CARGO_TARGET_DIR` / `build/`) across workspaces — shared build dirs serve stale binaries and fake green runs.
+2. **Embed verbatim worker contract** (`references/workspace-contract.md`) in the brief: exact workspace path, explicit zero-VCS rule, foreground builds only, build from workspace path itself. Never run even read-only `jj` commands in sibling workspaces while agents are mid-flight (snapshots rewrite shared op-log descendants and turn sibling workspaces stale).
+3. **Snapshot BEFORE squash/forget (critical order):**
+   - Snapshot edits FIRST: `jj -R <ws> st` AND confirm `jj diff -r '<name>@' --stat` is non-empty (squashing before snapshotting silently lands 0 files; forgetting + `rm -rf` before snapshotting destroys work!).
+   - Verify `diff --stat` matches brief `FILES` exactly, clean-restore SHA-256 matches (`0` live mutants), and diff reviewed against contract.
+   - If `jj workspace update-stale` checks out an empty commit, recover via `jj log -r 'all:<change>'` -> `jj edit <non-empty>` -> `jj abandon <empty>`.
+4. **Land linearly (one lane at a time, under lock):**
+   Use `/jj` `scripts/jj-land-linear.sh` (or `jj squash --from <name>@ --into @` + `jj commit`).
+   - **Land conflict** = partition error -> abandon loser (`jj abandon <name>@`), re-spec cleanly. NEVER hand-merge agent work.
+   - **Rejected / ensemble loser:** `jj abandon <name>@`, then immediately forget & delete dir.
+5. **Immediate cleanup & wave audit:**
+   Always run `jj -R <ws> st` -> `jj workspace forget <name>` -> `rm -rf <ws>` immediately after land/abandon. At wave end, run `scripts/ws-audit.sh --repo .` — zero leftover lane workspaces allowed.
+
+---
+
+## 4. Local repo & `vic/` orphan workspace law
+
+- Colocate git-only repos immediately (`jj git init --colocate`). Mutating `git` is FORBIDDEN.
+- Project notes (`vic/` — `HANDOFF.md`, `state.md`, `lanes.md`, `.beads/`) live in orphan workspace `vic` rooted at `root()`, bookmark `vic` (`jj workspace add --name vic -r 'root()' vic`), never on `main`.
+- Root `.beads` symlinks to `vic/.beads` and stays in `.git/info/exclude`.
+
+---
+
+## 5. Why hard (measured receipts)
+
+- Committing while an agent wrote in the same checkout snapshotted half-finished WIP into mainline.
+- Editing shared checkouts mid-build caused spurious build failures and wasted 15+ minutes per collision.
+- Cross-lane interactive squash across dirty workspaces landed live mutants into history.
+- Building from the main path instead of the workspace path silently skipped newly added files.
+- Isolation + SHA-gated linear landing makes every one of these failure modes **unrepresentable**.

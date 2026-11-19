@@ -1,37 +1,42 @@
 ---
 name: superhaiku
-description: THE haiku-fleet composition (ALL projects) — compile→isolate→swarm→judge→land pipeline that lets a haiku fleet outperform fable on THROUGHPUT and COVERAGE of mechanically-checkable work. Use when a task decomposes into ≥3 checkable units, or when burning sonnet/opus/fable on execution-shaped work.
+description: Haiku-fleet DAG pipeline (ALL projects) — COMPILE -> ARM-ORACLE -> ISOLATE -> SWARM -> JUDGE -> LAND so a haiku fleet beats expensive models on throughput and coverage of mechanically checkable work. Use when a task decomposes into >= 3 checkable units.
 ---
 
-# SUPERHAIKU (vic, global) CVMN — fleet beats genius WHERE WRONGNESS IS CHECKABLE. 0 EXCEPTION on the valves.
-STACK: /vic-stack — recall quipu before COMPILE; record the landed pipeline result as quipu evidence.
+# SUPERHAIKU PIPELINE (vic, global) — fleet beats genius where wrongness is checkable
 
-## HONEST CLAIM (route by this, not hype)
-Fleet SURPASSES fable on: units/hour (10+ vs ~2), corpus coverage, cost/accepted-unit (~1/10), drift-immunity (units too small to drift). Fable keeps: derivation, design, law interpretation, root-cause verdicts. Pipeline VALVE escalates exactly those — superhaiku makes the expensive models do ONLY what only they can do. That division IS surpassing.
+**Stack:** `/vic-stack` (recall `quipu` before `COMPILE`; save landed evidence) · `/pie` (`P -> I -> E`) · `/jj` & `/workspace` (isolated workspaces + linear landing) · `/oracle` (armed baseline RED before swarming) · `/ensemble` (k-shot & ROI math).
 
-## PIPELINE (5 stages, fixed)
-1. **COMPILE** (supervisor or vic-planner CHECKLIST MODE — intelligence spent ONCE): task → DAG of micro-units (P goal+why · I output shape+oracle · E agent last, per /pie), each: scope ≤2 files · checklist steps w/ CHECK+EXPECT · ORACLE (runnable) + NEG control · dep edges. Unit not checkable ⟹ it stays OUT of the swarm (high-tier lane).
-2. **ISOLATE** (/workspace): plain-jj workspace (`jj workspace add`, see /workspace) `u<N>a<k>` per attempt — k workspaces per unit for k-shot.
-3. **SWARM**: k×vic-superhaiku per unit, ALL parallel across independent DAG nodes (≤15). Prompt ≤2K tokens: unit spec + workspace path + attempt-index k (vary approach hint by k).
-4. **JUDGE**: vic-judge runs unit ORACLE on each attempt's workspace → first passer per unit. 0 passers after k → ONE recompile of THAT unit (tighter spec) → still 0 ⟹ VALVE: unit escalates one tier w/ all failures attached. NEVER round 3 at haiku.
-5. **LAND** (supervisor only): winners `jj squash --from <name>@ --into @` in DAG order + losers `jj abandon <name>@`, then cleanup per /workspace → full-suite vic-probe after each land (green-tree) → vic-reviewer on the landed sum → telemetry both per-unit and pipeline totals.
+**Assets in this skill:**
+- `references/unit-spec-schema.md` — exact `<= 2K`-token unit spec schema, `agent-tier-gate.sh`-compliant spawn pattern (for both `Agent` tool fan-out and Python `run_workflow` / JS workflow runners), and `vic-judge` prompt.
+- `scripts/ws-fanout.sh` — creates `u<N>a<k>` `jj` workspaces in one shot, **verifies the baseline oracle FAILS RED BEFORE spawning workers**, and cleans up all attempt workspaces after landing.
 
-## WORKFLOW TEMPLATE (ultracode; adapt UNITS)
-```js
-const UNITS = args.units // [{id, spec, oracle, deps, ws:[paths]}] — compiled + workspaces pre-made by supervisor
-const done = {}
-async function run(u){
-  for (const d of u.deps) if(!done[d]) throw new Error('dep order')
-  const tries = await parallel(u.ws.map((w,k)=>()=>agent(
-    `${u.spec}\nWORKSPACE: ${w} — all edits inside; jj/git FORBIDDEN.\nATTEMPT ${k}: ${k>0?'use a DIFFERENT implementation shape than the obvious one':''}`,
-    {agentType:'vic-superhaiku', model:'haiku', label:`haiku/low:u${u.id}a${k}`})))
-  const verdict = await agent(`Judge per oracle:\n${u.oracle}\nCandidates (workspaces): ${u.ws.join(' ')}\nPICK: first passer`,
-    {agentType:'vic-judge', model:'haiku', label:`haiku/low:judge-u${u.id}`})
-  done[u.id] = verdict; return verdict
-}
-// topological loop over UNITS calling run(); return {verdicts: done}
-// LANDING happens AFTER workflow returns — supervisor squashes/abandons per verdict, then cleans up per /workspace.
-```
+---
 
-## VALVES (hard, non-negotiable)
-unit fails 2 compiled rounds → tier up w/ receipts · judge says NOT-MECHANICAL → tier up · land conflict → partition error, drop + re-compile DAG · suite breaks post-land → revert that land FIRST, then diagnose · telemetry must show cost/accepted-unit < solo-tier cost or pattern reverts for that class.
+## 1. Fixed 6-Stage Pipeline (0 exception on valves)
+
+1. **COMPILE (intelligence spent ONCE — lead or `vic-planner`):**
+   - Decompose goal into a DAG of micro-units (`P` goal -> `I` output shape + runnable oracle + mutant -> `E` `haiku/low`).
+   - Each unit: `<= 2` files, `<= 5 min`, `<= 2K`-token spec, exact checklist (`CMD` + `CHECK` + `EXPECT`), explicit `deps`.
+   - Any unit whose correctness is NOT mechanically checkable stays **OUT** of the swarm (route to `sonnet/med` or `opus/high`).
+2. **ARM-ORACLE (mandatory before swarming):**
+   - Run every unit's oracle against the clean base commit via `scripts/ws-fanout.sh --check-red`. It MUST FAIL RED! (An unarmed oracle that already passes makes attempt 0 win falsely.)
+3. **ISOLATE (`/workspace`, `/jj`):**
+   - `scripts/ws-fanout.sh create --repo . --unit u1 --k 3 --rev @-` creates isolated `jj` workspaces `u1a0..u1a2` under `${XDG_RUNTIME_DIR:-/tmp}/jj-ws/<repo>/`.
+4. **SWARM (`<= 15` concurrent `haiku/low`):**
+   - Launch `k` `vic-superhaiku` workers per ready DAG unit with exact `agent-tier-gate.sh` labels (`description: "haiku/low: u1a0 <title>"`, `model: haiku`, `<= 5 min` cap, `timeout 60..120` per command, ZERO `jj`/`git`).
+5. **JUDGE (`vic-judge`, `haiku/low`):**
+   - Runs each unit's oracle + negative control independently across `u<N>a0..a<k-1>` (verifying freshly rebuilt binaries). Picks first verified passer.
+   - `0` passers -> ONE recompile of THAT unit (tighter spec) -> still `0` -> **VALVE**: escalate unit one tier with all failure receipts attached (NEVER round 3 at haiku).
+6. **LAND (supervisor ONLY, linear in DAG order):**
+   - Land winners linearly via `/jj` `scripts/jj-land-linear.sh`, abandon losers, clean up all attempt workspaces via `scripts/ws-fanout.sh cleanup`, run wave `LAND-VERIFY`, and verify ROI via `/ensemble` `scripts/ensemble-roi.sh`.
+
+---
+
+## 2. Hard Valves (non-negotiable)
+
+- Baseline oracle passes before edits -> **STOP** (unarmed oracle; fix test before swarming).
+- Unit fails 2 compiled rounds -> escalate tier with failure receipts.
+- Judge reports `NOT-MECHANICAL` -> escalate tier immediately.
+- Land conflict -> partition error: abandon conflicting unit and re-compile DAG cleanly.
+- Full suite breaks post-land -> revert that land FIRST, then diagnose.

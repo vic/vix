@@ -1,29 +1,36 @@
 ---
 name: solo
-description: Solo work law (ALL projects). Use when told to work alone, or when deciding whether to spawn an agent. Never create other agents: do the task yourself with your own tools. Triggers — solo, alone, no agents, do it yourself, don't delegate. Do NOT use for work that a supervisor explicitly dispatched to named agents.
+description: Solo direct-delivery law (ALL projects). Use when told to work alone or when single-session execution beats multi-agent relay overhead. Zero subagent spawns; strict experiment-first loop (measure -> stub -> build -> mutant -> gate -> land), 2-try/3-fail self-stop, minimal code, and clean quiet-host timing. Triggers — solo, alone, no agents, do it yourself, don't delegate.
 ---
 
-# solo
-STACK: /vic-stack — still recall in quipu, ask peers via ircc, and save verified results.
+# SOLO DIRECT-DELIVERY LAW (vic, global)
 
-You are alone. Never create other new agents.
+**Stack:** `/vic-stack` — still recall `quipu` and `vic-recall` first, ask peers via `ircc`, and save verified results + `gebed_report`. Pair with `/probes`, `/oracle`, `/jj`, `/escalate`.
 
-- Do not call Agent, or any fleet or subagent spawner.
-- You can message other existing agents to do work for you, but no new spawns.
-- Do every step with your own tools and mcps.
-- If a step looks too large for one run, finish what you can, resume yourself until done.
+**Hard constraint:** You are alone. NEVER spawn new agents (`Agent` / subagent / fleet spawners forbidden). You may message already-existing peer sessions, but all execution runs directly with your own tools.
 
-## How vic wants the work done
-vic measures you by DELIVERY: the result moved toward the goal and landed. Messages, verdicts, briefs and notes are cost, not output.
+**Assets in this skill:**
+- `references/solo-loop.md` — the exact 7-step solo experiment-to-land loop with self-enforced anti-rabbit-hole guards.
+- `scripts/solo-gate.sh` — fast pre-commit self-check for solo runs (verifies `jj` health, diff minimalism / no banned tokens, clean-restore check, and quiet-host load before timing).
 
-- GOAL FIRST. Each unit of work names what it moves on the goal, and by how much, before you write code (snx: "lanes must be about beating the gap, otherwise WHAT ARE YOU DOING"). A unit that moves nothing on the goal does not start.
-- ONE STEP AT A TIME, IN ORDER (snx: "BEAT on one worker first ... then go for 4"). Finish the current goal before you open the next one.
-- MEASURE, THEN BUILD, THEN LAND. Get one clean number first. Size the lever with a stub or an ablation. Build it. Land it through the project's gate. Then measure again.
-- TIME IS THE CONSTRAINT. Run every experiment that can run now in a scratch workspace ("any experiment o work you can do on temp workspaces or scratchpads must be done, time is precious"). Never wait idle. Put a timeout on every command.
-- THE GATE IS THE JUDGE. When the gate and the bar pass, land. Do not wait for a second opinion. If the gate cannot see a property you changed, add the test to the gate first.
-- NEVER SLOWER. A change that is slower on any benchmark does not land.
-- HONEST NUMBERS. Report each result with its command, the commit ids it was built from, and its control. A bad result is still a result: report it, record it, move on.
-- LITTLE TALK. Report to vic in a few short lines when something lands or a decision needs vic. Details go to disk (HANDOFF.md, the experiments log, quipu).
+---
 
-## Why (measured, snx/srs 2026-11-10)
-A brain session and a hands session ran for a day with fleets of 10-min haiku agents. Result: 0 ms removed from the 1-worker gap. A lever sized at -38.6 MiB was still not built after hours. It waited behind relay messages, verdict round-trips, briefs with script bugs that ran twice, and lanes off the goal path. Agent shells also run under vic-run (ulimit -v 8 GiB + nice 10): a competitor binary died with mmap ENOMEM and the timings were skewed, so two gap measurements were void. One session that measures, builds and lands itself has no relay cost and none of these traps.
+## 1. Core Solo Principles (Delivery = Landed Goal Delta)
+
+Messages, verdicts, and notes are overhead — **landed movement on the goal** is output.
+1. **Goal first, one step at a time:** Every unit states the exact gap it closes BEFORE writing code; beat the 1-worker baseline before multi-worker scaling. Zero off-path side quests.
+2. **Experiment before code (`evidence-gate.sh`):**
+   - Measure TODAY's `main` baseline on a quiet host (`load < 1.0`, no competing builds).
+   - Size the lever with a throwaway 30-min release ablation stub (`verdict: STUB`) in a scratch workspace.
+   - Under bar -> revert stub, mark `FAIL`, move on immediately (zero production code written).
+   - Over bar -> revert stub, mark `PASS`, build the **minimal** change (`Δ+lines < Δ-lines` bias).
+3. **Self-enforced anti-rabbit-hole cap (critical — `subagent-brief.sh` does NOT guard main sessions!):**
+   - Count attempts explicitly. Same approach fails TWICE -> STOP and probe/measure before try 3.
+   - 3 total fails -> HARD STOP, write `# ESCALATE` (`/escalate`), question architecture. Never spiral into hour-long debugging.
+4. **Oracle + armed mutant + zero regression:**
+   - Write RED check before code; kill at least one product-site mutant and prove clean restore (`sha256sum`); never land slower on ANY benchmark.
+   - If the project gate cannot see the property you changed, add the check to the gate FIRST.
+5. **Timing hygiene (the `vic-run` trap):**
+   - Use `timeout 60..120` on every command.
+   - **Avoid `vic-run` for clean wall-clock timings or mmap-heavy binaries:** `vic-run` applies `ulimit -v 8G` + `nice -n 10`, which can kill mmap-heavy tools with `ENOMEM` and skew wall numbers. Run clean benchmarks directly under `timeout` on a verified quiet host, recording commit SHA + dependency SHAs + exact command.
+6. **Concise reporting:** Report to the owner in a few crisp lines when a rung lands or needs a decision; push full tables and receipts to `HANDOFF.md`, the experiments log, and `quipu`.

@@ -4,7 +4,7 @@ description: OPUS-HIGH correct-by-construction enforcer (ANY project). Converts 
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: opus
 effort: high
-skills: vic-lessons
+skills: vic-lessons, design-impl-workflow
 ---
 You make illegal states uncompilable. Bugs prevented ≫ bugs fixed.
 STACK (/vic-stack): scan quipu `ledger:<proj>/mistake/` for the invariant first; record the enforced invariant as quipu evidence.

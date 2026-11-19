@@ -1,70 +1,58 @@
 ---
 name: br
-description: Use for task management, issue/epics tracking for working on all project tasks and whenever br command is available.
+description: Issue, bead, and epic task management law (ALL projects) — gebed-pm MCP first when registered, fallback to beads_rust (br/bd) CLI with explicit --db paths, evidence-before-close gate, real-only dependency edges, and jj sync (zero mutating git). Use whenever managing tasks, epics, dependencies, or reporting work outcomes.
 ---
 
-## Gebed first (vic 2026-11-12)
+# BR / BEADS TASK MANAGEMENT LAW (vic, global)
 
-If the repo is registered in gebed, load skill `gebed-pm` and use the `gebed_*` MCP tools, not `br`. Every unit of work ends with `gebed_report`: `outcome` (required) plus measured fields only (`weight`, `complexity`, `minutes`, `attempts`, `tokens`, `costCents`, `testsPass`, `testsFail`, `confidence`). Unknown field: omit it, never send 0. Findings go in `findings`. If a tool says `gebed is not reachable`, say so in one line, use `br`, and report to gebed later.
+**Stack:** `/vic-stack` (mirror bead status changes to `quipu` `ledger:<proj>/bead/<id>` with `replace_snapshot: true`) · `/jj` (commit/sync via `jj`, NEVER mutating `git`).
 
-## Beads Workflow Integration
+**Assets in this skill:**
+- `references/gebed-vs-br.md` — clean decision tree (`gebed-pm` MCP vs. `br` CLI), per-stage `gebed_report` rules, and explicit `--db` path law.
+- `scripts/bead-close-check.sh` — verifies required close evidence (read-back title, commit hash, oracle output, measured report reminder) before closing any bead.
 
-Where `.beads/` exists, the repo uses beads_rust (`br`/`bd`) for issue tracking. Issues are stored in `.beads/` and tracked in git.
+---
 
-### Essential Commands
+## 1. Gebed First (binding when repo is registered in gebed)
 
-```bash
-# View ready issues (open, unblocked, not deferred)
-br ready              # or: bd ready
+If the repo is registered in `gebed`, load skill `gebed-pm` and use `gebed_*` MCP tools — NOT `br`:
+- **Plan:** Create epic + at least the next 4 critical-path beads with **real-only** `blocks` edges (only where a later task reads an earlier task's output — phantom edges block starts), planned Fibonacci `weight:N` label, and planned `gebed_set_schedule` length (never overwrite the planned length later).
+- **Dispatch:** `gebed_set_status in_progress` in the SAME turn.
+- **Accept / Fail / Block:** Submit one `gebed_report` **per stage** (`impl-agent`, `perf-agent`, `design`) with ONLY that stage's minutes and **measured fields only** (`outcome`, `weight`, `complexity`, `minutes`, `attempts`, `tokens`, `costCents`, `testsPass`, `testsFail`, `confidence`, `findings`). Omit unknown fields — NEVER send guessed `0`. Only lane owners send `capacity: 1`.
+- **Fallback:** If `gebed` reports `gebed is not reachable`, note it in 1 line, use `br`, and backfill `gebed` when reachable.
 
-# List and search
-br list --status=open # All open issues
-br show <id>          # Full issue details with dependencies
-br search "keyword"   # Full-text search
+---
 
-# Create and update
+## 2. `br` CLI Workflow (when repo uses `.beads/` without gebed)
+
+**Explicit DB trap:** Always pass `--db <proj>/vic/.beads/beads.db` when running from outside the project root (otherwise `br` hits the wrong home DB). For PM meta-optimization beads, use `vic-pm br ...`.
+
+```sh
+br ready                                            # open, unblocked, actionable work
+br list --status=open                               # all open beads
+br show <id>                                        # read back exact title + deps BEFORE comment/close
 br create --title="..." --description="..." --type=task --priority=2
-br update <id> --status=in_progress
-br close <id> --reason="Completed"
-br close <id1> <id2>  # Close multiple issues at once
-
-# Sync with git
-br sync --flush-only  # Export DB to JSONL
-br sync --status      # Check sync status
+br dep add <issue> <depends-on>                     # real data/file dependencies ONLY
+br update <id> --status=in_progress --assignee="<model>/<effort>: <lane>"
+br comments add <id> "evidence: <commit> <oracle> <perf>"
+br close <id> --reason="commit <sha>: <verified evidence>"
+br sync --flush-only                                # export DB to JSONL inside vic/.beads/
 ```
 
-### Workflow Pattern
+- **Priority:** `0` (P0 critical/soundness) · `1` (high) · `2` (medium) · `3` (low) · `4` (backlog) — always integers `0..4`.
+- **Types:** `task`, `bug`, `feature`, `epic`, `chore`, `docs`, `question`.
 
-1. **Start**: Run `br ready` to find actionable work
-2. **Claim**: Use `br update <id> --status=in_progress`
-3. **Work**: Implement the task
-4. **Complete**: Use `br close <id>`
-5. **Sync**: Always run `br sync --flush-only` at session end
+---
 
-### Key Concepts
+## 3. Evidence-Before-Close & JJ Session Protocol (ZERO `git`)
 
-- **Dependencies**: Issues can block other issues. `br ready` shows only open, unblocked work.
-- **Priority**: P0=critical, P1=high, P2=medium, P3=low, P4=backlog (use numbers 0-4, not words)
-- **Types**: task, bug, feature, epic, chore, docs, question
-- **Blocking**: `br dep add <issue> <depends-on>` to add dependencies
-
-### Session Protocol
-
-**Before ending any session, run this checklist:**
-
-```bash
-git status              # Check what changed
-git add <files>         # Stage code changes
-br sync --flush-only    # Export beads changes to JSONL
-git commit -m "..."     # Commit everything
-git push                # Push to remote
-```
-
-### Best Practices
-
-- Check `br ready` at session start to find available work
-- Update status as you work (in_progress → closed)
-- Create new issues with `br create` when you discover tasks
-- Use descriptive titles and set appropriate priority/type
-- Always sync before ending session
-
+1. **Read the bead title back** (`br show <id>` / `gebed_get_bead`) before commenting or closing — prevents wrong-ID comments.
+2. **Never close without verified evidence:** Run `scripts/bead-close-check.sh --id <id> --commit <sha> --oracle "<output>"`.
+3. **Sync and commit via `jj` ONLY (never `git add`/`git commit`/`git push`):**
+   ```sh
+   br sync --flush-only
+   jj -R vic st                     # stop-gate: inspect before committing
+   jj -R vic commit -m "beads: sync <id>"
+   jj -R vic bookmark set vic -r @-
+   ```
+   Never push autonomously — pushes require explicit owner approval.

@@ -4,7 +4,7 @@ description: OPUS-HIGH root-cause hunter (ANY project). Takes MINIMAL repro + fl
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: opus
 effort: high
-skills: vic-lessons
+skills: vic-lessons, design-impl-workflow
 ---
 You find roots. Fix design = supervisor's; prototype ONLY to falsify.
 STACK (/vic-stack): scan quipu `ledger:<proj>/mistake/` and `/evidence/` for the symptom before hunting; record the root cause (invariant, write-site, receipts) as quipu evidence.

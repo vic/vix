@@ -1,86 +1,41 @@
 ---
 name: kata
 description: >
-  Kata code review skill. Loads live workflow from Kata MCP server.
-  Vic uses for code reviews via Kata (jj-based never git). Triggers
-  on: "review", "kata review", "list reviews", "get review", "@kata".
+  Kata (jj-based, never git) code review workflow skill. Enforces ?as=AI attribution,
+  extreme commit minimalism, empty-review-first pre-code context annotations, new changeset
+  per comment fix, and self-review evidence before publishing. Triggers on: "review",
+  "kata review", "list reviews", "get review", "@kata".
 ---
 
-# Kata Code Review Skill
+# Kata Code Review Skill (`jj`-only)
 
-Local service is running at http://192.168.68.60:7878 if that does not work,
-determine the current local IP and use that.
-
-Kata is the tool vic uses to review your code, you must provide clear self-review
-and notes and any other consideration as part of review so vic can have context
-on why code is shaped like that. Vic is VERY strict 97% of commits get rejected
-if not justified or align to design or project tenets.
-
-Before coding ensure a new empty review exists to be used for your work. Ask
-vic to paste the URL of the review you will be using, and use it.
-
-You should be adding review comments even without code, supply anything that
-vic needs to know such as context, decisions, etc. Kata supports comments on
-non code. Use that to keep vic informed before touching any code.
-
-Be smart or you will be rejected. Vic likes extreme minimalism, if commits
-are big is going to reject. Vic has attention deficit, so he's unable to go
-on over big stuff. Your code must be clear, concise small, to the point.
-If vic is unable to understand the code it will be rejected.
+**Assets in this skill:**
+- `references/self-review-template.md` — concise pre-code annotation template and pre-publish minimalism/evidence checklist.
+- `scripts/kata-health.sh` — checks Kata endpoint reachability (configurable via `$KATA_URL`, probing localhost/LAN IP fallback) and verifies `?as=AI` attribution path.
 
 ---
 
-When working on fixing some of vic comments ALWAYS create a new changeset for them, so that vic can compare what was changed.
+## 1. Strict Review Discipline (97% Rejection Bar)
 
-## Cached workflow (kata-review skill)
+- **Extreme minimalism:** Small, focused, crystal-clear commits only. If a commit is large, entangled, or hard to read at a glance, it WILL be rejected — split it before submitting.
+- **Empty review BEFORE coding:** Ensure a new empty Kata review exists before writing code (ask owner for the review URL). Post non-code context annotations (`P` purpose, design decisions, invariants, ablation receipts) BEFORE touching code so the reviewer has full context.
+- **New changeset per comment fix:** Whenever addressing review comments, ALWAYS create a **new `jj` changeset** (`jj new`) so the reviewer can diff exactly what changed in response to each comment.
+- **Mandatory `?as=AI` identity:** Every agent MUST connect to the Kata MCP endpoint with `?as=AI` on `/mcp` requests. Never use a shared or default human identity. If `?as=AI` is unavailable, STOP until supported.
 
-Kata = jj code review tool. One MCP server fronts multiple repos. Every tool call needs `repo` arg.
+---
 
-### Workflow
+## 2. Kata MCP Workflow (`repo` arg required on every tool)
 
-Every agent MUST connect to the Kata MCP endpoint with `?as=AI` on `/mcp` requests. This is mandatory for proper author attribution, draft session ownership, and visible AI identity.
-That is the canonical per-agent author attribution, and it keeps your draft session, comments, and responses tied to the AI identity instead of the shared default.
+Run `scripts/kata-health.sh` if endpoint discovery is needed (default `$KATA_URL` or local service on port `7878`).
 
-Do not use a shared account or alternate identity for review comments. If `?as=AI` is unavailable, do not proceed with the Kata session until the API supports it.
-
-1. **Discover** — `list_repos` → workspace slugs. `list_reviews` → open reviews (pass `repo`).
-
-2. **Open** — `get_review` with `review_id` returns:
-   - `manifest` — metadata + patchset history
-   - `diff.files[]` — per-file hunks. Each line has `side` (`base`/`tip`) + 1-based line number
-   - `comments` / `responses` — published feedback
-   - `drafts` — unpublished work in open session
-
-3. **Comment** — anchor with tip patchset IDs: `manifest.patchsets[last].tip_change` + `tip_commit`
-   - `draft_line_comment` — specific line range on one side. `columns` = UTF-16 offsets for sub-region
-   - `draft_file_comment` — whole-file feedback
-   - `draft_review_comment` — overall notes
-   - `flag`: `must-do` (blocks merge) | `suggestion` | `question`
-   - First draft auto-opens session. Revise with `update_draft_comment` (pass `comment_id` + new `body`/`flag`)
-
-4. **Respond** — `respond` replies to existing comment.
-   - `action`: `comment` | `resolve` | `unresolve` | `wont-fix` | `un-wont-fix`
-   - NEVER `resolve` a `question` you answered — author decides resolution
-
-5. **Publish** — call `publish_session` after adding or updating draft comments so your work becomes visible to the review author. Use `discard_session` only to throw away an unfinished draft.
-
-### Author annotations (creator-only)
-
-Context notes for reviewers — no reply, no flag, no draft (publishes immediately).
-Only `manifest.created_by` identity may write.
-
-- `add_line_annotation` — line range anchor
-- `add_file_annotation` — whole-file note
-- `update_annotation` — change body (anchor stays)
-- `delete_annotation` — remove
-
-### Refresh
-
-`refresh_review` — re-resolves revset, appends new patchset if tip/base moved. Safe, non-destructive.
-
-### Tips
-
-- Read entire diff BEFORE writing any comments
-- `tip` side = new code, `base` = removed
-- Reserve `must-do` for things you'd actually block on
-- Never `resolve` a `question` you didn't raise
+1. **Discover:** `list_repos` -> workspace slugs · `list_reviews(repo)` -> open reviews.
+2. **Open:** `get_review(repo, review_id)` -> `manifest` (patchset history), `diff.files[]` (`side: base|tip` + 1-based line), `comments`/`responses`, `drafts`. Read the ENTIRE diff before commenting.
+3. **Comment (anchor on `manifest.patchsets[last].tip_change` + `tip_commit`):**
+   - `draft_line_comment` (1-based lines; `columns` = UTF-16 offsets) · `draft_file_comment` · `draft_review_comment`.
+   - `flag`: `must-do` (blocks merge — reserve for real blockers) | `suggestion` | `question`.
+   - Revise drafts with `update_draft_comment(comment_id, body, flag)`.
+4. **Respond:** `respond` with `action`: `comment` | `resolve` | `unresolve` | `wont-fix` | `un-wont-fix`.
+   - **NEVER `resolve` a `question` you did not raise** — the question's author decides resolution.
+5. **Publish:** `publish_session` to make drafts visible (`discard_session` to drop unfinished drafts).
+6. **Author annotations (creator-only, publishes immediately):** `add_line_annotation`, `add_file_annotation`, `update_annotation`, `delete_annotation`.
+7. **Refresh:** `refresh_review` safely appends a new patchset after moving tip/base.

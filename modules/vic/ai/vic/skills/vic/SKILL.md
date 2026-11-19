@@ -45,8 +45,13 @@ Use the type-system to ensure invalid-data is not able to be represented. **THIS
 - **TECH WRITING = STE ALWAYS** (docs, READMEs, PR bodies, commit msgs, comments, error msgs, specs, subagent prompts). Follow ASD-STE100 via `/ste-writing`: one meaning per word, short active sentences, no ambiguity. Voice = Vic human voice: direct, plain, no AI slop. Exempt: code, quoted errors, caveman chat replies.
 - `/elt` = load ./vic docs
 - `/<project>` = proj skill if exists
+- `/jj` = mandatory VCS law (linear history, zero mutating git, zero `vic-ws`, `jj st` stop-gate)
+- `/pie` = Purpose -> Interactions -> Elements BEFORE design, spec, brief, or split
+- `/probes` = experiment-first development (`MINREPRO` -> `FLIP TABLE` -> `COUNTERS` -> `ABLATION STUB` -> `evidence-gate.sh` ticket)
+- `/oracle` = oracle-first + armed negative controls + compilable mutants + clean-restore SHA
+- `/design-impl-workflow` = multi-role design/impl/audit/perf workflow law + verifiers
 - `/supervisor` = subagent work
-- `/vic-stack` = mandatory stack (quipu, ircc, vic CLI, shadow)
+- `/vic-stack` = mandatory stack (quipu, ircc, vic CLI, hooks, shadow)
 - `/br` = ALWAYs activate beads skill for issue tracker. ALL rungs and tasks should be managed as tasks/epics on beads
 - `/gebed-pm` = task board + metrics (gebed MCP `gebed_*`). Repo registered in gebed ⟹ use it, not `br`. Every unit of work ends with `gebed_report`, measured fields only.
 
@@ -599,12 +604,17 @@ BURN: fable ≈2× opus ≈4× sonnet ≈8× haiku. PIPELINES: bug=isolate→hun
 
 ---
 
-## ⚡ FAST CORRECT DELIVERY (vic 2026-11-11, snx/srs — HARD)
+## ⚡ FAST CORRECT DELIVERY (HARD)
 - ⏱️ **AGENT ≤10 MIN. EVERY CMD TIMEOUT 1-2 MIN.** vic NEVER allowed 1 h agents. A hang = a datapoint (report it), never a wait. Bigger = partition.
 - 🧠 **WE THINK, AGENTS EXECUTE.** Supervisor + brain design and decide soundness. Agents = haiku-low default with exact steps + the diff in the brief; sonnet-medium only to write one test in a fixed spec; no opus by default.
 - 🔬 **CHECKPOINT 1 = SIZE THE LEVER** (stub/ablation on a RELEASE inlined build) before building. Under the bar ⟹ dead, report fast. noinline profiles LOCATE, never SIZE (kwtok: "6.8%" was 0.43%).
 - 🚦 **VERDICT:** never slower on ANY benchmark; no surviving mutant on a landed change; no comment-guarded "unreachable" arm (make it unrepresentable); every bug seen mid-lane = bead (P0 if unsafe accepted) before perf lanes on those files.
-- 🔒 **jj: ONE WRITER PER REPO** (flock shared with the landing script); refuse to land while `divergent()` is non-empty. Concurrent jj writes made divergent twins and "lost" work.
+- 🧪 **EXPERIMENT-GATE (`evidence-gate.sh`):** guarded source edits require `<main>/vic/evidence/<ws>.md` (`verdict: STUB` 30-min ablation window -> `verdict: PASS` with measured baseline/locus/stub/predicted/evidence; `FAIL` = dead lever, zero code written).
+- 🚫 **NO BLIND PERF REWORK:** after ANY perf gate miss (+1% instr / +2% RSS), the ONLY permitted next action is profiling (`callgrind`/`perf record`/`-fstack-usage`) or controlled ablation — NEVER intuition tweaks. Track cumulative wave drift against wave-start baseline, not only parent commit.
+- 🔁 **TWO-TRY CAP PER APPROACH:** same approach fails TWICE -> 3rd try MUST escalate tier OR redesign from fresh probe/measurement. 3 fails total -> HARD STOP + `/escalate` artifact.
+- 🛡️ **FAIL-CLOSED EXHAUSTIVENESS:** zero catch-all `default:` on closed-enum switches (`-Wswitch -Werror` + compile-fail mutant deleting one case); maintain unit/AST-kind census refusing every unmodeled kind by structure; track `unproduced=<N>` to zero; ban test-only plumbing and fixed-size text buffers.
+- 🔐 **CLEAN-RESTORE SHA GATE:** before landing ANY lane, verify `sha256sum` of every mutated file matches pre-mutant snapshot (`0` live mutants, `0` residue) and `diff --stat` matches brief `FILES` strictly. Never re-stage a dispatched brief in place (`<ID>-v2` + new SHA).
+- 🔒 **jj: ONE WRITER PER REPO** (flock shared with the landing script); `jj st` is a STOP GATE (never `jj st && jj new`); refuse to land while `divergent() | conflicts()` is non-empty; never `jj restore` peer notes. See `/jj` and `scripts/vic-preflight.sh`.
 - 🪤 **ARM EVERY CONTROL** before believing a fix: an unarmed control nearly made a wrong root cause into a rule.
 - 📒 Lane end = one experiments-log row with its bead id + one bead comment with the same numbers. Read a bead title back before you comment or close.
 

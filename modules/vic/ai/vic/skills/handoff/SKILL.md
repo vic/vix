@@ -1,23 +1,44 @@
 ---
 name: handoff
-description: Session continuity protocol (ALL projects) — mid-work checkpointing (bad-network law), HANDOFF.md + state.md discipline, spec-to-disk. Use at task boundaries, before risky long ops, ALWAYS before session end. Hooks enforce at ctx ≥70%.
+description: Session continuity & bad-network checkpointing protocol (ALL projects) — HANDOFF.md (<=25 lines, overwrite), state.md (prepend), spec-to-disk, mid-work checkpointing, and zero-loss session handover. Use at task boundaries, before risky long ops, on every major discovery, and ALWAYS before session end. Enforced globally by stop-gate.sh at ctx >= 70%.
 ---
 
-# HANDOFF LAW (vic, global) CVMN — network dies; disk survives, context doesn't.
-STACK: /vic-stack — mirror HANDOFF and state writes to quipu `ledger:<proj>/handoff/<slug>`; tell peers via ircc_msg.
+# HANDOFF & CONTINUITY LAW (vic, global)
 
-## CANONICAL RESUME FILE = <proj>/vic/HANDOFF.md (hooks enforce)
-OVERWRITE (history → state.md), ≤25 lines: `UPDATED · DOING · NEXT-CMD (verbatim commands) · THEN · OPEN · FILES UNCOMMITTED · BURN (<model>/<tier> ~<tok> <mins>m) · RULES PULSE`. Update triggers: task end · ctx ≥70% (stop-gate hook BLOCKS stop until fresh) · before risky long op · session end. session-boot hook points every fresh session at it — restart > compaction, ALWAYS. Delegate the write to vic-scribe w/ facts when context hot.
+Network drops and context resets kill sessions; **disk survives, context does not**.
 
-## MID-WORK (not just session end)
-Checkpoint EVERY major result AS FOUND (roots, ruled-out paths, probe numbers, derivation steps) → note file or state.md. Design-note-to-disk BEFORE code (survives disconnect; becomes agent spec verbatim; forces the math on paper first). Agents append report files per step; supervisor checks disk b4 re-dispatch after agent death (receipt: dead agent's disk WIP was complete+green — salvage ≫ redo).
+**Stack:** `/vic-stack` — mirror `HANDOFF.md` and `state.md` writes to `quipu` (`ledger:<proj>/handoff/<YYYY-MM-DD>` with `replace_snapshot: true`) and notify peer sessions via `ircc_msg`.
 
-## TASK END (every task)
-1. state.md: PREPEND block ≤15 lines — keystones, tallies, uncommitted, NEXT, BURN line (telemetry duty /ledger).
-2. Track/notes: landed → LAW · killed → DEAD w/ receipt · new → OPEN. One section per fact; DEAD never deleted.
-3. Investigation traces REVERTED (diff clean); env-gated probes KEPT.
-4. Green-tree re-verify AFTER revert (paste tally).
-5. Memory: hard lessons only, CVMN, dedupe.
+**Assets in this skill:**
+- `references/handoff-templates.md` — exact `HANDOFF.md` (<= 25 lines) and `state.md` (<= 15 lines prepend) templates plus handover verification checklist.
+- `scripts/handoff-check.sh` — mechanically validates `<proj>/vic/HANDOFF.md` (<= 25 lines, freshness <= 30 min, required fields `UPDATED`/`DOING`/`NEXT-CMD`/`THEN`/`OPEN`/`FILES`/`BURN`, zero unfilled placeholders).
 
-## SPEC-TO-DISK RULE
-Spec >5 lines lives in a FILE, not only the Agent prompt. Dispatch references the file (re-dispatch verbatim; vic audits; crash loses nothing). Never end leaving: failing tree unreported · agent in flight unaccounted · spec only in context.
+---
+
+## 1. Canonical Resume File (`<proj>/vic/HANDOFF.md`)
+
+- **OVERWRITE** (never append history — history goes to `state.md`).
+- **Hard budget: `<= 25 lines`.** Fresh sessions resume cold in 4 reads (`<= 4K` tokens) from this file.
+- **Required fields:** `UPDATED` (UTC + commit hash) · `DOING` (in-flight lanes/beads/brief SHA-256s) · `NEXT-CMD` (verbatim runnable command) · `THEN` (next 2 critical-path rungs) · `OPEN` (blockers/questions) · `FILES` (uncommitted edits + active workspaces) · `BURN` (`<model>/<effort> ~<tok> <mins>m`) · `RULES PULSE` (top 1–2 live traps).
+- **Mandatory update triggers:** every accepted task · every lane dispatch/land · before risky long op · ctx `>= 70%` (`stop-gate.sh` blocks stop until fresh) · session end.
+- **Ownership boundary:** Design and implementer maintain separate `HANDOFF.md` / `state.md` paths; NEVER edit or `jj restore` another role's notes.
+
+---
+
+## 2. Mid-Work Checkpointing (not only session end)
+
+- **Checkpoint discoveries as found:** Record root causes, ruled-out paths, probe tables, and derivation steps to disk immediately so a dropped connection loses zero reasoning.
+- **Spec-to-disk rule:** Any spec/brief `> 5 lines` lives in a staged file (`<ID>.md` + SHA-256), never only in a prompt string.
+- **Dead agent != lost work:** Agents append per-step reports; after any agent death, inspect disk (`ls`, `jj -R <ws> st`, `sha256sum`) before re-dispatching — salvage and verify beat redo.
+
+---
+
+## 3. Task-End Checklist (every accepted task)
+
+1. **`state.md`:** PREPEND a block `<= 15 lines` — commit hash, keystones, test/mutant/perf tallies, uncommitted notes, `NEXT`, `BURN`, and any `OWN MISTAKE` (`what happened -> rule`).
+2. **`HANDOFF.md`:** Overwrite cleanly (`<= 25 lines`); verify with `scripts/handoff-check.sh --repo .`.
+3. **Track / notes:** Landed -> `LAW` · falsified -> `DEAD` with receipt (never deleted) · follow-up -> `OPEN` / queue rider.
+4. **Pristine tree:** Revert all temporary investigation traces (`diff` clean); re-verify green tests after revert; keep env-gated probes.
+5. **Tracker + memory:** Update issue tracker (`gebed_report` / `br`) + mirror to `quipu` in the same turn.
+
+Never end a session leaving: an unreported failing tree · an unaccounted in-flight agent · a live mutant on disk · or a spec living only in conversation memory.

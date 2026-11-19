@@ -112,6 +112,7 @@ Observed but do not copy: `lets`, `dont`, `cant` without apostrophe (44 and 93 l
 
 ## Before you send
 
+Run `scripts/voice-lint.sh <draft-file>` to catch AI tics, sales adjectives, fake `N/M` test counters, emoji walls, and wall-of-text bloat mechanically, then check:
 1. Would vic say this out loud in the room? Remove anything that sounds like a press release.
 2. Is every link, path, and version real and checked in this session?
 3. Is the *why* there for anything longer than one line?

@@ -1,53 +1,35 @@
 ---
 name: vic-retro-loop
-description: Retrospective + learning loop for agent work (ALL projects). Use at the end of every PM wave, at session end, after an agent was rejected/killed twice, or when Vic asks "what did we learn" / "optimize the workflow". Measures burn vs quality, dispatches vic-retro to diagnose and propose prompt/skill/tier changes, and records learnings in the vic config repo so they survive hardware moves.
+description: Wave-end retrospective & continuous workflow optimization loop (ALL projects). Use at the end of every PM wave, at session end, after an agent fails/is killed twice, or when optimizing workflow/tiers/prompts. Gathers empirical metrics (gebed + outcome-based fail% + ccusage), diagnoses via vic-retro, applies owner-approved changes in jj workspaces, proves next wave or reverts, and persists verified lessons to source.
 ---
 
-# retro — measure, learn, optimize (quality never drops)
-STACK: /vic-stack — read telemetry and lessons from quipu; hand verified learnings to `#vic-shadow` or `vic-pm learn`.
+# VIC RETRO LOOP — Measure, Diagnose, Prove-or-Revert (vic, global)
 
-Rule: a change ships only if quality holds (oracle + reviewer still pass) AND time or tokens drop. Faster-but-worse = rejected.
+**Stack:** `/vic-stack` (read telemetry and past mistakes from `quipu`; hand verified learnings to `#vic-shadow` or `vic-pm learn`) · `/jj` · `/br` (`gebed-pm`).
 
-## Inputs (gebed, skill `gebed-pm`)
-- `gebed_metrics` per repo: velocity, forecast, success and rework rate, estimate error, capacity, stuck work. Cite these numbers in every proposal.
-- Agent reports: `gebed_comments` on the beads of the wave (each `gebed_report` is one comment).
+**Supreme rule:** A workflow/prompt/tier change ships ONLY if quality holds (oracles + reviews stay green) **AND** time or token burn drops. Faster-but-worse = REJECTED. Policy changes require `n >= 3` runs.
 
-## When
-- End of every PM wave (mandatory). Session end. Same failure twice. Vic asks.
+**Assets in this skill:**
+- `references/retro-proposal-template.md` — structured hypothesis/metric/baseline/rollback proposal format so every `class:retro` experiment is provable and revertible.
+- `scripts/retro-gather.sh` — gathers open `vic-pm br` `class:retro` experiments, recent `ccusage` breakdowns (if available), and prints the exact outcome-based Quipu SPARQL query (fixing the `vic-telemetry` `failed=1` hook bug).
 
-## Loop
-```
-2. retro   dispatch vic-retro (opus/high)    (measure, diagnose, ≤5 proposals, beads class:retro)
-3. judge   PM reads proposals; Vic rules on any skill/agent/tier change (no silent policy edits)
-4. apply   accepted proposal -> vic-rung/vic-scribe edits in a jj workspace; bead stays open
-5. prove   next wave: compare the named metric before/after; close bead w/ numbers, or revert
-6. learn   vic-retro appends verified lessons: vic-pm learn <file> "<lesson>" (skill vic-lessons, append-only, auto in every agent)
-7. record  vic-scribe: notes/retro-*.md + quipu episode ledger:<proj>/retro/<date> (edges: `retro → proposes → bead`, `proposal → targets → skill file`; read-back `quipu_ask references_to` on the bead IRI) + export to pm/quipu/
-```
+---
 
-## What to measure (per class × tier)
-- tok/run, secs/run, est-err (actual vs estimate), fail% (reject+killed+specgap), rework count.
-- Quality guards: first-run accept rate, reviewer 🔴 count, reverted landings. These must not get worse.
-- Cost: `ccusage session --json` (`modelBreakdowns` per model) and `ccusage blocks --active`; tier mix vs cost per wave.
-- Sources: `vic-telemetry classes` and `vic-telemetry report` (quipu graph, group_id telemetry; the SubagentStop hook writes each stop there), `vic-telemetry votes <sprint>` (scrum votes, group_id scrum), `vic-mine`. Never read or append telemetry files.
-- Hook rows have `failed = 1` even when the outcome is `done`, so `fail%` from `vic-telemetry classes` is wrong for them. Count failures from `a:outcome`. Recipe and cause: skill `pm`, §2 ESTIMATE, "Telemetry trap".
+## 1. The 7-Step Retro Loop
 
-## Learn from the past with quipu (reads that work: skill `vic`, "QUIPU STORE = WHAT WORKS")
-- What did we believe when it failed? Run the root-cause query with `tx: <n>` (or `valid_at`) at the failing wave, then without it. The difference is what we learned since. A lesson that was recorded before the failure is a reading failure, not a knowledge gap: the fix goes into the brief or hook, not into a new lesson.
-- Was it already known? `quipu_query` on label prefix `ledger:<proj>/mistake/` and `ledger:<proj>/evidence/`, plus the operating-memory recipe on the failure word. Same mistake twice = the record exists but nobody read it.
-- Which knowledge is central or isolated? `quipu_report` (hubs, bridges). `quipu_ask references_to` on a ledger IRI. A mistake with no incoming edge cannot be found from the bead or file it was about.
-- Before a proposal supersedes a recorded rule: `quipu_impact` with `remove: true` on the rule IRI shows what depends on it. The store does not change.
-- Every recorded lesson carries evidence (cmd + output + control) and edges to its bead, file and agent. Pre-check the turtle with `quipu_validate` and a shape that requires those, since no shapes are loaded in the store.
+1. **Gather (read-only snapshot):** Run `scripts/retro-gather.sh` + `gebed_metrics` (velocity, rework rate, estimate error, stuck work) + `gebed_comments` on wave beads + Quipu `a:outcome` `fail%` query (do NOT trust `vic-telemetry classes` `failed` count for hook rows!). Also check open `class:retro` beads from the prior wave to prove-or-revert them.
+2. **Diagnose (`vic-retro`, `opus/high`, read-only):** Give `vic-retro` the gathered metrics + failed prompts; it returns `<= 5` concrete proposals (each using `references/retro-proposal-template.md`) and creates `class:retro` beads via `vic-pm br`.
+3. **Judge (owner gate):** Lead reviews proposals; **owner rules on every skill/agent/tier policy change** (zero silent policy edits).
+4. **Apply:** Accepted proposals are edited in your skills/workflow source repo (`$SKILLS_SOURCE_REPO`) inside a clean `jj` workspace (`vic-rung`/`vic-scribe`); the `class:retro` bead stays **OPEN** with its named metric + rollback trigger.
+5. **Prove (next wave):** Compare the named metric before vs. after on the next wave -> close bead with numbers if improved, OR **revert** cleanly if flat/worse.
+6. **Learn:** Append verified traps/lessons via `vic-pm learn <file> "<lesson>"` (deduped). If a lesson ALREADY existed before the failure, it is a **reading/enforcement failure** — upgrade it from prose to a deterministic hook or verifier script!
+7. **Record:** `vic-scribe` writes `pm/notes/retro-<YYYY-MM-DD>.md` + `quipu_episode` (`ledger:<proj>/retro/<date>`, verified via `quipu_ask references_to` after `quipu_validate`) and exports to `pm/quipu/`.
 
-## Proven levers (Anthropic research + vic measured history)
-- Prompt quality beats model upgrade: a failing class gets a tighter spec FIRST, tier bump SECOND.
-- Delegation prompt = objective · output format · tools/sources · scope limits · effort budget (tool calls).
-- Effort scaling: fact-find 1 agent / 3-10 calls · compare 2-4 agents / 10-15 calls each · complex 10+ agents w/ disjoint scope.
-- Subagents return ≤2k-token summaries; bulk output goes to files, PM gets paths.
-- Fresh-context reviewer (writer ≠ grader). Reviewer flags correctness/requirement gaps only; style findings are optional.
-- Two failed corrections in one context = restart fresh w/ a better prompt, not a third try.
-- Deterministic duties (logging, gates) belong in hooks, not in prompts.
-- Failure + its prompt given to Claude = it can diagnose and rewrite the prompt (vic-retro does this).
+---
 
-## Persistence
-Telemetry and scrum feedback live in the global quipu graph, not in files. Everything else learned lands under `modules/vic/ai/vic/pm/` (git-tracked): `notes/retro-*.md`, beads `class:retro`, `quipu/`. Chat-only or ~/.claude-only learning = lost.
+## 2. Temporal Learning & Proven Levers
+
+- **As-of diagnosis:** Compare `quipu_query` at `tx: <wave-start>` vs. now; use `quipu_impact` (`remove: true`) before superseding an existing rule.
+- **Tighten spec FIRST, bump tier SECOND:** Prompt clarity + armed oracle beat upgrading models.
+- **Recurrence ratchet:** 2nd/3rd occurrence of a slip class -> move it from a prose rule into a mechanical hook/verifier (`brief-gate.sh`, `land-gate.sh`, `hook-agent-guard.sh`, `evidence-gate.sh`).
+- **Fresh-context reviewer & 2-fail restart:** Writer != grader; after 2 failed corrections in one context, restart fresh with a sharper spec.

@@ -33,7 +33,6 @@
           llm.rtk
           # llm.hunk
           llm.beads-rust
-          llm.beads-viewer
           llm.codegraph
           #calldiff
         ];

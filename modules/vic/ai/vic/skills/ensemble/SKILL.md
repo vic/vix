@@ -1,28 +1,43 @@
 ---
 name: ensemble
-description: Haiku-amplification law (ALL projects) — make cheap models competitive with expensive ones via k-attempts + mechanical filter, consensus triage, checklist compilation. Use whenever tempted to dispatch sonnet/opus on a task whose OUTPUT IS MECHANICALLY CHECKABLE.
+description: Haiku-amplification law (ALL projects) — make fast/cheap models beat expensive ones via k-shot + armed mechanical oracle filter, consensus triage, and checklist compilation. Use whenever tempted to dispatch sonnet/opus on work whose OUTPUT IS MECHANICALLY CHECKABLE.
 ---
 
-# ENSEMBLE LAW (vic, global) CVMN — k haiku + oracle ≫ 1 genius, WHEN verification ≪ generation.
-STACK: /vic-stack — recall quipu evidence before a k-shot fan-out; record the winning oracle pattern as quipu evidence.
+# ENSEMBLE LAW (vic, global) — k × haiku + armed oracle >> 1 genius when verification << generation
 
-## THE PHYSICS (honest — route by this, no wishful thinking)
-Haiku matches fable on EXECUTION when wrongness is CATCHABLE cheap. Haiku NEVER matches on: derivation, novel design, multi-constraint tradeoffs, knowing-the-question-is-wrong. Test: "can a dumb check reject a wrong answer?" YES → ensemble-able. NO (verify ≈ generate, proof-grade) → opus/fable, no ensemble saves you.
-COST MATH: 5×haiku ≈ 0.6×sonnet ≈ 0.15×opus ≈ 0.08×fable. Ensemble of 5 w/ filter beats sonnet WHEN ≥1-of-5 passes oracle reliably.
+**Stack:** `/vic-stack` — recall `quipu` evidence before a k-shot fan-out; record winning oracle patterns and ROI telemetry. Pair with `/oracle` (armed negative controls), `/workspace` (isolated `jj` workspaces per attempt), and `/superhaiku` (full DAG pipeline).
 
-## PATTERN 1 — K-SHOT + ORACLE FILTER (generation tasks)
-k=3-5 vic-chain/vic-probe attempts IN PARALLEL (same spec, vary only attempt-index) → vic-judge runs the ORACLE on each → first passer wins, rest discarded. Requires: runnable oracle (test/diff/schema/parse). Use Workflow tool for the fan-out+judge. Fixture gen, mechanical refactors, format conversions, shim impls, doc moves = prime targets.
+**Assets in this skill:**
+- `references/patterns-and-templates.md` — copy-paste prompts for Pattern 1 (k-shot + armed oracle), Pattern 2 (3-way consensus triage), and Pattern 3 (checklist compilation).
+- `scripts/ensemble-roi.sh` — compares empirical cost-per-accepted-unit of an ensemble run vs. a solo higher-tier run (`5×haiku ≈ 0.6×sonnet ≈ 0.15×opus`) to prove ROI or trigger reversion.
 
-## PATTERN 2 — CONSENSUS TRIAGE (judgment-lite tasks)
-3 haiku INDEPENDENT answers (no shared context) → vic-judge diffs: UNANIMOUS+checkable → accept · SPLIT → escalate THAT item one tier w/ the disagreement attached (disagreement = free uncertainty signal). Classification, census labeling, error-class sorting = targets. Cuts opus triage to only the contested tail.
+---
 
-## PATTERN 3 — CHECKLIST COMPILATION (chain tasks — haiku's weakness killed)
-Haiku fails long chains, nails single steps. COMPILE the chain once (sonnet vic-planner CHECKLIST MODE or supervisor): numbered micro-steps, EACH w/ its own CHECK command + expected output + ON-FAIL: STOP. Then vic-chain (haiku) executes strictly. Compilation cost paid once; execution = haiku forever (playbooks = pre-compiled checklists for recurring classes).
+## 1. The Honest Physics (route strictly by this)
 
-## RULES
-- Haiku prompts SMALL (≤2K tokens): big context = haiku drift. Spec by reference to checklist/playbook file, not inline walls.
-- Oracle runs OUTSIDE the generator (vic-judge / harness) — self-graded haiku = theater.
-- 2 ensemble rounds fail oracle → STOP, tier up w/ failures attached (spec problem or genuine hardness — don't burn round 3).
-- Telemetry both paths (vic-telemetry) — ensemble must PROVE cheaper per accepted unit or routing reverts.
-- PIE (/pie): ensemble = an E pick. State P + I (oracle, output shape) first; fan-out+judge is a restructure move that keeps entry/exit stable.
-- NEVER ensemble: soundness arguments, root-cause verdicts, design choices, law interpretation (wrongness not mechanically catchable).
+- **Ensemble works ONLY when wrongness is mechanically catchable cheap** (tests, compilers, schema validators, exact diffs, parsers, formatters).
+- **NEVER ensemble:** soundness proofs, root-cause verdicts, novel design choices, or spec/law interpretation (verification ≈ generation -> use `opus/high` or `xhigh` directly).
+- **Cost math:** `5 × haiku ≈ 0.6 × sonnet ≈ 0.15 × opus ≈ 0.08 × xhigh`. Beats solo sonnet whenever `>= 1` of `k` passes an armed oracle reliably.
+
+---
+
+## 2. Three Proven Patterns
+
+1. **K-Shot + Armed Oracle Filter (generation):**
+   - **Pre-condition:** Run the oracle on the baseline FIRST and prove it FAILS RED (an unarmed oracle makes attempt 0 falsely win!).
+   - Spawn `k = 3..5` `haiku/low` attempts in parallel (separate `jj` workspaces for code edits, `description: "haiku/low: k<n> <task>"`, prompt `<= 2K` tokens, vary approach hint by `k`).
+   - An independent `vic-judge` (`haiku/low`) runs the oracle + negative control on each workspace -> first verified passer wins; supervisor lands winner linearly and abandons losers.
+2. **3-Way Consensus Triage (classification / census):**
+   - Spawn 3 independent `haiku/low` workers (zero shared context).
+   - `vic-judge` diffs outputs: **3/3 unanimous + spot-checked** -> accept; **split** -> escalate ONLY the contested item one tier with the disagreement attached (disagreement = free uncertainty signal).
+3. **Checklist Compilation (multi-step chains):**
+   - Cheap models fail long chains but nail atomic steps. Compile the chain ONCE (`sonnet/med` planner or lead): numbered micro-steps, each with exact `CMD`, `CHECK`, `EXPECT`, and `ON-FAIL: STOP`. Execute strictly via `vic-chain` (`haiku/low`).
+
+---
+
+## 3. Hard Stop Valves
+
+- **Keep haiku prompts `<= 2K` tokens** (reference checklist/playbook files; big inline walls cause drift).
+- **Oracle runs OUTSIDE the generator** (`vic-judge` or harness — self-graded haiku is theater).
+- **2-round stop cap:** If 2 ensemble rounds fail the oracle -> STOP, escalate ONE tier with all failures attached (never burn round 3 at haiku).
+- **Prove ROI:** Check `scripts/ensemble-roi.sh` via `vic-telemetry`; if ensemble cost per accepted unit exceeds solo tier, revert routing for that class.

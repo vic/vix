@@ -4,8 +4,8 @@
 let
   # the workspaces, name to host repo path: guest keys are static, so they come from this table, not from `yen.workspace`
   repos = {
-    gen = "/home/vic/hk/gen";
-    dnx = "/home/vic/hk/dnx";
+    #gen = "/home/vic/hk/gen";
+    #dnx = "/home/vic/hk/dnx";
   };
   names = lib.attrNames repos; # sorted
   index = n: lib.lists.findFirstIndex (x: x == n) 0 names;
