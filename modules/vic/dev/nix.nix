@@ -17,10 +17,6 @@
           pkgs.nixd
           pkgs.nixfmt
           pkgs.statix
-          pkgs.tree-sitter
-          pkgs.zig
-          pkgs.nix-run
-          # (yen.helpers.perSystem pkgs inputs.trix).packages.trix
         ];
       };
   };
