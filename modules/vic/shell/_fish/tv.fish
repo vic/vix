@@ -29,12 +29,12 @@ function __tv_complete -d 'fish completion widget with tv'
     # do nothing if there is nothing to select from
     test -z "$complist"; and return
 
-    set -l compwc (echo $complist | wc -w)
-    if test $compwc -eq 1
+    # count list items, not words: a path with spaces is one item
+    if test (count $complist) -eq 1
         # if there is only one option dont open fzf
-        set result "$complist"
+        set result (string split -f 1 \t -- $complist)
     else
-        set result (string join -- \n $complist | column -t -l 2 -o \t |  tv --select-1 --no-status-bar --keybindings='tab="confirm_selection"' --inline  --input-header "$cmd" | string split -m 2 -f 1 \t | string trim --right)
+        set result (string join -- \n $complist | column -t -s \t -o \t |  tv --select-1 --no-status-bar --keybindings='tab="confirm_selection"' --inline  --input-header "$cmd" | string split -m 2 -f 1 \t | string trim --right)
     end
 
     set -l prefix (string sub -s 1 -l 1 -- (commandline -t))
@@ -52,7 +52,7 @@ function __tv_complete -d 'fish completion widget with tv'
             case '~'
                 commandline -t -- (string sub -s 2 (string escape -n -- $r))
             case '*'
-                commandline -t -- $r
+                commandline -t -- (string escape -- $r)
         end
     end
     commandline -f repaint
