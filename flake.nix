@@ -249,6 +249,10 @@
       url = "github:Gaurav-Gosain/tuios";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    tv-fish-complete = {
+      url = "github:vic/tv-fish-complete";
+      flake = false;
+    };
     ui-ux-pro-max-skill = {
       url = "github:nextlevelbuilder/ui-ux-pro-max-skill";
       flake = false;

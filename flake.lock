@@ -1191,6 +1191,7 @@
         "treefmt-nix": "treefmt-nix",
         "trix": "trix",
         "tuios": "tuios",
+        "tv-fish-complete": "tv-fish-complete",
         "ui-ux-pro-max-skill": "ui-ux-pro-max-skill",
         "vercel-skills": "vercel-skills",
         "vscode-server": "vscode-server",
@@ -1389,6 +1390,22 @@
       "original": {
         "owner": "Gaurav-Gosain",
         "repo": "tuios",
+        "type": "github"
+      }
+    },
+    "tv-fish-complete": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795907663,
+        "narHash": "sha256-DuEgloR5EulztKdJg/h+YzcQa75nHvmlwdYZpkfWSxw=",
+        "owner": "vic",
+        "repo": "tv-fish-complete",
+        "rev": "f0ce7e4ad65d0a3dec734c59b4ad56bce9526b1b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vic",
+        "repo": "tv-fish-complete",
         "type": "github"
       }
     },
