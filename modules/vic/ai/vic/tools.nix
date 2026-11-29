@@ -29,8 +29,17 @@ in
         inputs.nixpkgs.follows = "nixpkgs";
       };
     };
+    ai-mcp =
+      { pkgs, ... }:
+      {
+        deepwiki = {
+          type = "stdio";
+          command = node pkgs;
+          args = [ "${./dw}/mcp.js" ];
+        };
+      };
     homeManager =
-      { config, pkgs, ... }:
+      { pkgs, ... }:
       let
         vicBin = pkgs.runCommandLocal "vic-bin" { } ''
           install -Dm755 -t $out/bin ${./bin}/*
@@ -41,19 +50,11 @@ in
         home.packages = [
           vicBin
           deepwiki
-          # shortcut: nixpkgs ccusage lacks zstd for zstd-sys (pkg-config finds no libzstd); drop once nixpkgs adds it
           (pkgs.ccusage.overrideAttrs (o: {
             buildInputs = o.buildInputs ++ [ pkgs.zstd ];
           }))
           (yen.helpers.perSystem pkgs inputs.notebooklm-pack).packages.default
         ];
-        programs.claude-code.mcpServers = {
-          deepwiki = {
-            type = "stdio";
-            command = node pkgs;
-            args = [ "${./dw}/mcp.js" ];
-          };
-        };
       };
   };
 }

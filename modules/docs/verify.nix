@@ -98,7 +98,7 @@ in
 
       ## Pure-Nix Datalog relations and invariants
 
-      ${d.file ../agent/invariants.nix "modules/agent/invariants.nix"}
+      ${d.file ../../yen-modules/agent/invariants.nix "yen-modules/agent/invariants.nix"}
 
       Next, see everyday workflows for adding hosts, features, secrets, and running CI in [Recipes & CI](/verify/recipes-and-ci/).
     '';

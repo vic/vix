@@ -33,6 +33,10 @@ in
         flake = false;
       };
     };
+    ai-skills = {
+      deepwiki = "${inputs.deepwiki-skill}/skills/deepwiki";
+      find-skills = "${inputs.vercel-skills}/skills/find-skills";
+    };
     homeManager =
       { pkgs, ... }:
       let
@@ -46,11 +50,6 @@ in
       in
       {
         home.packages = lib.mapAttrsToList npxBin npx;
-
-        programs.claude-code.skills = {
-          deepwiki = "${inputs.deepwiki-skill}/skills/deepwiki";
-          find-skills = "${inputs.vercel-skills}/skills/find-skills";
-        };
       };
   };
 }

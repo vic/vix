@@ -3,6 +3,7 @@
 {
   yen.host.frodo = {
     system = yen.system.x86_64-linux;
+    facterFile = ../_facter/frodo.json;
     stateVersion = "26.11";
     users = [ yen.user.vic ];
     autologin = yen.user.vic;

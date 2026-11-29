@@ -65,7 +65,7 @@ in
 
           ## Kind inheritance via `extends`
 
-          Instead of duplicating fields and sinks across NixOS hosts, MicroVM guests, macOS machines, and standalone homes, Vix builds one inheritance chain in `modules/topology/machine.nix`:
+          Instead of duplicating fields and sinks across NixOS hosts, MicroVM guests, macOS machines, and standalone homes, Vix builds one inheritance chain in `yen-modules/topology/machine.nix`:
 
           - **`place`** declares `system`, `channel`, `trusted`, and `envs`.
           - **`machine`** extends `place` with `users`, `workstation`, `sharedPkgs`, `impermanence`, and the shared `os` sink.
@@ -79,48 +79,42 @@ in
 
           ## Directory layout
 
+          Vix separates reusable generic Yen modules (`yen-modules/`, exported at `.#yenModules`) from personal fleet particulars (`modules/`):
+
           ${d.table
             [ "Folder" "Responsibility" ]
             [
               [
-                "`modules/topology/`"
-                "Scope tree, inheritance (`place`, `machine`), channels, users, secrets, and SSH hosts"
+                "`yen-modules/topology/` & `platforms/`"
+                "Reusable scope tree (`place`, `machine`), channels, users, secrets, SSH hosts, NixOS, Darwin, Home Manager, MicroVMs, and ports"
               ]
               [
-                "`modules/platforms/`"
-                "How NixOS, nix-darwin, Home Manager, MicroVMs, accounts, and ports build flake outputs"
+                "`yen-modules/roles/`, `hardware/`, `desktops/`, `forms/`"
+                "Data-driven roles (`graphical`, `trusted`, `user-*`) and decoupled NixOS/Darwin modules matching host facts via `at`"
               ]
               [
-                "`modules/roles/`"
-                "Data-driven roles (`graphical`, `trusted`, `installer`) and feature tiers (`vic-*`)"
+                "`yen-modules/kits/`"
+                "Reusable kits (`dev-workspace`, `dotfiles`, `sops-secrets`, `facter`, `github-runner`, `host-autoinclude`, `ci-workflow`, `docs-site`, `repo-clean`, `rdesk`)"
               ]
               [
-                "`modules/kits/`"
-                "Reusable multi-role kits (`github-runner`, `facter`) bound via `yen.assemblies`"
+                "`yen-modules/ai/`"
+                "Harness-agnostic AI sinks (`ai-mcp`, `ai-skills`, `ai-agents`, `ai-rules`, `ai-context`, `ai-memory`) and kits (`ai-workspace`, `ai-claude`, `ai-antigravity`, `ai-headroom`, `ai-gebed`, `ai-lightjj`, `ai-agcc`, `ai-opencc`, `ai-mcp-yen`)"
               ]
               [
-                "`modules/hosts/`"
-                "Tiny fact-only files declaring each machine and standalone home"
+                "`yen-modules/user/`, `nvf/`, `envs/`, `editors/`"
+                "Opt-in shell, VCS, dev, editor, NVF feature, and devShell capabilities with zero personal data"
               ]
               [
-                "`modules/hardware/`, `desktops/`, `forms/`"
-                "Decoupled NixOS/Darwin modules matching host facts via `at`"
+                "`yen-modules/agent/`, `checks/`, `flake/`"
+                "Pure-Nix Datalog `yen.relations`, `yen.invariants`, `yen.queries`, platform checks, `flake-file`, and `treefmt` sinks"
               ]
               [
-                "`modules/envs/`, `editors/`"
-                "DevShell environments (`yen.env.*`) and NVF Neovim profiles (`yen.vim.*`)"
-              ]
-              [
-                "`modules/vic/`"
-                "Personal features (shell, VCS, editors, AI tools, dev tools) gated by `vic-*` tiers"
-              ]
-              [
-                "`modules/agent/`"
-                "Pure-Nix Datalog `yen.relations`, `yen.invariants`, `yen.queries`, and trust `yen.labels`"
+                "`modules/hosts/` & `modules/vic/`"
+                "Vic's particular hosts, personal user profile, dotfiles, secrets, NVF profile picks, personal AI skills, and assemblies composing `yen-modules/`"
               ]
               [
                 "`modules/docs/`"
-                "Self-documenting fleet pages, `README.md`, and GitHub Pages workflow"
+                "Vix documentation pages instantiating `yen.kits.docs-site`"
               ]
             ]
           }
@@ -153,7 +147,7 @@ in
       No feature under `modules/vic/` ever checks a hostname like `"frodo"` or `"varda"`.
       Instead, `modules/roles/roles.nix` derives capabilities from typed facts using ${d.tupu}-inspired Datalog selectors, and `modules/roles/tiers.nix` composes four user tiers on top.
 
-      ${d.file ../roles/roles.nix "modules/roles/roles.nix"}
+      ${d.file ../../yen-modules/roles/roles.nix "yen-modules/roles/roles.nix"}
 
       ${d.file ../roles/tiers.nix "modules/roles/tiers.nix"}
 
@@ -213,7 +207,7 @@ in
       - **`yen.kits.github-runner`** (`modules/kits/github-runner.nix`): binds bare CI runners (`tom`, `bill`, `bert`). Each runner emits its label to the keyed `runners` sink (`reduce.keyed`), enforcing one runner per system.
       - **`yen.kits.facter`** (`modules/kits/hardware.nix`): binds one `hardware` assembly across every `yen.kinds.host`, wiring `hosts/_facter/<host>.json` into `hardware.facter.reportPath` whenever a report exists.
 
-      ${d.file ../kits/hardware.nix "modules/kits/hardware.nix"}
+      ${d.file ../../yen-modules/kits/facter.nix "yen-modules/kits/facter.nix"}
 
       ## Walled standalone homes (`wall = true`)
 

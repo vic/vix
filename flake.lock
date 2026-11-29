@@ -558,22 +558,6 @@
         "type": "github"
       }
     },
-    "genie-agent": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795547045,
-        "narHash": "sha256-PQ6aBkamBIA6ufNvztN2lloEJXMutioWzdeJYCwNTxc=",
-        "owner": "sini",
-        "repo": "genie-agent",
-        "rev": "34ab9613eb410f5bc33452d036fcbafd8d7f00b7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sini",
-        "repo": "genie-agent",
-        "type": "github"
-      }
-    },
     "git-hooks-nix": {
       "inputs": {
         "flake-compat": [
@@ -1154,7 +1138,6 @@
         "flake-parts": "flake-parts_2",
         "flake-utils": "flake-utils",
         "gebed": "gebed",
-        "genie-agent": "genie-agent",
         "gojo": "gojo",
         "gstack": "gstack",
         "helium": "helium",

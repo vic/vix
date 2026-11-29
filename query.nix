@@ -13,5 +13,8 @@ yen.eval {
     inherit inputs;
     inherit (inputs.nixpkgs) lib;
   };
-  modules = ./modules;
+  modules = [
+    ./yen-modules
+    ./modules
+  ];
 }

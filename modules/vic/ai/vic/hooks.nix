@@ -16,6 +16,12 @@
     at = yen.aspects.vic-headless;
     # live link into the checkout: `vic-pm learn` appends land in the repo.
     dots.".claude/skills/vic-lessons" = "claude/skills/vic-lessons";
+    ai-rules = {
+      process-safety = builtins.readFile ./rules/process-safety.md;
+      nix-eval = builtins.readFile ./rules/nix-eval.md;
+      skills-source = builtins.readFile ./rules/skills-source.md;
+      use-skills = builtins.readFile ./rules/use-skills.md;
+    };
     homeManager =
       {
         config,
@@ -58,12 +64,6 @@
             };
         programs.claude-code = {
           hooksDir = ./hooks;
-          rules = {
-            process-safety = builtins.readFile ./rules/process-safety.md;
-            nix-eval = builtins.readFile ./rules/nix-eval.md;
-            skills-source = builtins.readFile ./rules/skills-source.md;
-            use-skills = builtins.readFile ./rules/use-skills.md;
-          };
           settings.hooks = {
             SessionStart = [
               {

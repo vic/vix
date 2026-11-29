@@ -7,6 +7,7 @@ in
   yen.vim.neovim = {
     theme = "catppuccin-frappe";
     gui = true;
+    headerFile = ./header.txt;
     features = [
       f.globals
       f.snacks

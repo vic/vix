@@ -104,6 +104,26 @@ in
             ]
           }
 
+          ## Reusable `./yen-modules/` vs personal `./modules/`
+
+          Vix splits its Nix tree into two clean layers loaded together by `inputs.yen.mkFlake`:
+
+          - **[`yen-modules/`](yen-modules/):** reusable, decoupled Yen modules and kits with zero host names or personal data.
+            It covers topology, platforms, desktops, hardware, NVF features, dev shells, and harness-agnostic AI sinks.
+            Composable kits include `dev-workspace`, `ai-workspace`, `ai-claude`, `ai-antigravity`, `dotfiles`, `sops-secrets`, `facter`, `github-runner`, `ci-workflow`, and `docs-site`.
+          - **[`modules/`](modules/):** Vic's particularities only.
+            It holds personal hosts, user profile, dotfiles, secrets, NVF profiles, personal AI skills, and assemblies composing `yen-modules/`.
+
+          Use `yen-modules/` directly from any external Yen flake:
+
+          ```nix
+          outputs = inputs: inputs.yen.mkFlake {
+            inherit inputs;
+            inherit (inputs.nixpkgs) lib;
+          } [ inputs.vix.yenModules ./modules ];
+          # Or pick specific layers: inputs.vix.yenModuleSets.{topology,platforms,ai,kits,...}
+          ```
+
           ## How Vix uses Yen
 
           Vix is organized around decoupling facts from behavior, with zero `import-tree` glue and zero string tags.
@@ -113,35 +133,35 @@ in
             [
               [
                 "Kind inheritance (`extends`) & ref enums"
-                "[`modules/topology/machine.nix`](modules/topology/machine.nix) (`place -> machine -> linux -> host/guest`, `yen.cpu.*`, `yen.desktop.*`)"
+                "[`yen-modules/topology/machine.nix`](yen-modules/topology/machine.nix) (`place -> machine -> linux -> host/guest`, `yen.cpu.*`, `yen.desktop.*`)"
               ]
               [
                 "Walled standalone homes (`wall = true`)"
-                "[`modules/platforms/home-manager.nix`](modules/platforms/home-manager.nix) (`passUp` isolates OS sinks while sharing `vic/*` features)"
+                "[`yen-modules/platforms/home-manager.nix`](yen-modules/platforms/home-manager.nix) (`passUp` isolates OS sinks while sharing user capabilities)"
               ]
               [
                 "Roles & tiers via Datalog selectors"
-                "[`modules/roles/roles.nix`](modules/roles/roles.nix) and [`modules/roles/tiers.nix`](modules/roles/tiers.nix) (`at.nearest`, `at.under`, `at.not`)"
+                "[`yen-modules/roles/roles.nix`](yen-modules/roles/roles.nix) and [`yen-modules/roles/user-tiers.nix`](yen-modules/roles/user-tiers.nix) (`at.nearest`, `at.under`, `at.not`)"
               ]
               [
-                "Reusable `yen.kits` & `yen.assemblies`"
-                "[`modules/kits/github-runner.nix`](modules/kits/github-runner.nix) and [`modules/kits/hardware.nix`](modules/kits/hardware.nix)"
+                "Reusable `yen.kits` & `parts` assemblies"
+                "[`yen-modules/kits/`](yen-modules/kits/) and [`yen-modules/ai/workspace.nix`](yen-modules/ai/workspace.nix) composed in [`modules/flake/vix.nix`](modules/flake/vix.nix) and [`modules/vic/user.nix`](modules/vic/user.nix)"
+              ]
+              [
+                "Harness-agnostic AI sinks"
+                "[`yen-modules/ai/schema.nix`](yen-modules/ai/schema.nix) (`ai-mcp`, `ai-skills`, `ai-agents`, `ai-rules`, `ai-context`, `ai-memory` shared by Claude Code & Antigravity)"
               ]
               [
                 "Pure-Nix `yen.relations` & `yen.invariants`"
-                "[`modules/agent/invariants.nix`](modules/agent/invariants.nix) (inspired by ${d.tupu}: `secrets-need-trusted`, `runners-no-users`, `workstation-has-user`)"
+                "[`yen-modules/agent/invariants.nix`](yen-modules/agent/invariants.nix) (inspired by ${d.tupu}: `secrets-need-trusted`, `runners-no-users`, `workstation-has-user`)"
               ]
               [
                 "${d.cyclejs} reactive `cycle = { tree, ... }:`"
-                "[`modules/platforms/microvm.nix`](modules/platforms/microvm.nix), [`modules/topology/ssh-hosts.nix`](modules/topology/ssh-hosts.nix), and [`modules/docs/`](modules/docs/fleet.nix)"
+                "[`yen-modules/platforms/microvm.nix`](yen-modules/platforms/microvm.nix), [`yen-modules/topology/ssh-hosts.nix`](yen-modules/topology/ssh-hosts.nix), [`yen-modules/packages/release-images.nix`](yen-modules/packages/release-images.nix), and [`yen-modules/kits/docs-site.nix`](yen-modules/kits/docs-site.nix)"
               ]
               [
                 "Stored fleet queries (`yen.queries`)"
-                "[`modules/agent/queries.nix`](modules/agent/queries.nix) (`fleetSummary`, `freePort`, `portsOf`, `unfreeOn`, `featuresOf`)"
-              ]
-              [
-                "Self-generated repo files & Starlight docs"
-                "[`modules/flake/files.nix`](modules/flake/files.nix), [`modules/flake/ci-workflow.nix`](modules/flake/ci-workflow.nix), and [`modules/docs/`](modules/docs/fleet.nix)"
+                "[`yen-modules/agent/queries.nix`](yen-modules/agent/queries.nix) (`fleetSummary`, `freePort`, `portsOf`, `unfreeOn`, `featuresOf`)"
               ]
             ]
           }

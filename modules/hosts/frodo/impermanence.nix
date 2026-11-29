@@ -79,7 +79,7 @@ in
           ];
 
           boot.initrd.systemd.enable = true;
-          # sini btrfs.nix rollback-btrfs-root, without cryptroot; keeps the last root as rootfs-prev.
+          # Roll back btrfs rootfs to rootfs-blank on boot, keeping the previous root as rootfs-prev.
           boot.initrd.systemd.services.rollback-root = {
             description = "Rollback btrfs rootfs to rootfs-blank";
             wantedBy = [ "initrd.target" ];

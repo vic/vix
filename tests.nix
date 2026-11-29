@@ -3,11 +3,10 @@
 #   nix eval --impure --json --file tests.nix summary
 let
   b = builtins;
-  vixOrig = b.getFlake "path:/home/vic/hk/vix";
-  yen = import /home/vic/hk/yen-clean;
-  inherit (vixOrig.inputs.nixpkgs) lib;
-  inputs = vixOrig.inputs // {
-    yen = /home/vic/hk/yen-clean;
+  selfFlake = b.getFlake "path:${toString ./.}";
+  yen = import selfFlake.inputs.yen;
+  inherit (selfFlake.inputs.nixpkgs) lib;
+  inputs = selfFlake.inputs // {
     self = ./.;
   };
 
@@ -17,7 +16,11 @@ let
       args = {
         inherit inputs lib;
       };
-      modules = [ ./modules ] ++ extra;
+      modules = [
+        ./yen-modules
+        ./modules
+      ]
+      ++ extra;
     };
 
   r = evalWith [ ];
@@ -113,10 +116,74 @@ let
     }
   );
 
+  # Standalone external-consumer test: load ONLY `./yen-modules` (ZERO `./modules/`!)
+  # with brand-new users `alice` (full dev + ai-workspace) and `bob` (standalone Antigravity without Claude Code).
+  standaloneExternal = yen.eval {
+    args = {
+      inherit inputs lib;
+    };
+    modules = [
+      ./yen-modules
+      (
+        { yen, ... }:
+        {
+          yen.user.alice = {
+            fullName = "Alice Example";
+            email = "alice@example.org";
+            shell = "fish";
+            admin = true;
+            githubUser = "alice";
+            use = [ yen.aspects.user-headless ];
+          };
+          yen.user.bob = {
+            fullName = "Bob Example";
+            email = "bob@example.org";
+            shell = "fish";
+            use = [
+              yen.aspects.ai-mcp-codebase-memory
+              yen.aspects.ai-skills-core
+            ];
+          };
+          yen.host.demo = {
+            system = yen.system.x86_64-linux;
+            users = [ yen.user.alice ];
+            workstation = true;
+            trusted = true;
+            desktops = [ yen.desktop.niri ];
+          };
+          yen.host.solo = {
+            system = yen.system.x86_64-linux;
+            users = [ yen.user.bob ];
+            workstation = true;
+          };
+          yen.assemblies.alice-dev = yen.kits.dev-workspace {
+            headless.at = yen.user.alice;
+            full.at = yen.user.alice;
+            gui.at = yen.aspects.user-gui;
+          };
+          yen.assemblies.alice-ai = yen.kits.ai-workspace {
+            user.at = yen.user.alice;
+          };
+          yen.assemblies.bob-agy-only = yen.kits.ai-antigravity {
+            user.at = yen.user.bob;
+          };
+          yen.aspects.shared-team-ai = {
+            at = yen.kinds.user;
+            ai-rules.team-style = "Keep functions small.";
+            ai-context = "# Team Instructions";
+            ai-memory."TEAM.md" = ./yen-modules/helpers.nix;
+          };
+        }
+      )
+    ];
+  };
+
+  aliceHm = standaloneExternal.flake.nixosConfigurations.demo.config.home-manager.users.alice;
+  bobHm = standaloneExternal.flake.nixosConfigurations.solo.config.home-manager.users.bob;
+  frodoVicHm = out.nixosConfigurations.frodo.config.home-manager.users.vic;
+
   memberIds = map (s: s.id) (lib.filter (s: lib.hasInfix "/_member:" s.id) r.scopes);
-  runnerMemberIds = lib.sort lib.lessThan (
-    lib.filter (id: !lib.hasSuffix "/_member:hardware.default" id) memberIds
-  );
+  runnerMemberIds = lib.sort lib.lessThan (lib.filter (id: lib.hasInfix "/_member:ci-" id) memberIds);
   facterMemberIds = lib.filter (id: lib.hasSuffix "/_member:hardware.default" id) memberIds;
   ciRunnerActive = lib.sort lib.lessThan (
     lib.filter (id: r.active.ci-runner.${id}) (lib.attrNames r.active.ci-runner)
@@ -130,7 +197,7 @@ let
     vix-broken-mac-blocks =
       lib.any (e: e.error == "poisoned varda" && e.from == "mac:varda") poisonedVarda.errors
       && poisonedVarda.flake ? invalid-flake-errors;
-    labels = (r.labels.ai-headroom.trust or null) == 2;
+    labels = (r.labels.ai-vic-agents.trust or null) == 2;
     unfree-on-frodo = r.ask.unfreeOn { place = frodoRef; } != [ ];
     ports-of-frodo = lib.any (p: p.port == 8787 && p.what == "headroom") (
       r.ask.portsOf { place = frodoRef; }
@@ -182,6 +249,37 @@ let
       lib.length (lib.attrNames out.nixosConfigurations) == 9
       && lib.length (lib.attrNames out.darwinConfigurations) == 2
       && lib.length (lib.attrNames out.homeConfigurations) == 8;
+    yen-modules-exposed =
+      out ? yenModules && out ? yenModuleSets && out.yenModuleSets ? ai && out.yenModuleSets ? kits;
+    yen-modules-standalone-alice =
+      standaloneExternal.ok
+      && standaloneExternal.errors == [ ]
+      && standaloneExternal.check.violations == [ ]
+      && standaloneExternal.flake.nixosConfigurations.demo.config.networking.hostName == "demo"
+      && aliceHm.programs.claude-code.enable
+      && aliceHm.programs.claude-code.mcpServers ? codebase-memory
+      && aliceHm.programs.claude-code.mcpServers ? headroom
+      && aliceHm.programs.antigravity-cli.enable
+      && aliceHm.programs.antigravity-cli.mcpServers ? codebase-memory
+      && aliceHm.programs.antigravity-cli.mcpServers ? headroom
+      && aliceHm.programs.antigravity-cli.context ? GEMINI
+      && aliceHm.home.file ? ".gemini/config/rules/team-style.md"
+      && aliceHm.home.file ? ".gemini/TEAM.md"
+      && aliceHm.home.file ? ".claude/TEAM.md";
+    yen-modules-antigravity-standalone-bob =
+      !bobHm.programs.claude-code.enable
+      && bobHm.programs.antigravity-cli.enable
+      && bobHm.programs.antigravity-cli.mcpServers ? codebase-memory
+      && bobHm.programs.antigravity-cli.skills ? rtk
+      && bobHm.home.file ? ".gemini/config/rules/team-style.md"
+      && bobHm.home.file ? ".gemini/TEAM.md";
+    frodo-ai-shared-sinks =
+      frodoVicHm.programs.claude-code.mcpServers ? deepwiki
+      && frodoVicHm.programs.antigravity-cli.mcpServers ? deepwiki
+      && frodoVicHm.programs.claude-code.skills ? vic
+      && frodoVicHm.programs.antigravity-cli.skills ? vic
+      && frodoVicHm.home.file ? ".claude/RTK.md"
+      && frodoVicHm.home.file ? ".gemini/RTK.md";
   };
 
   failed = lib.filter (n: !checks.${n}) (lib.attrNames checks);
