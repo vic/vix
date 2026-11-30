@@ -1,5 +1,5 @@
 # frodo session: apps of vic's laptop (audio comes from bootable, autologin from desktops/autologin.nix).
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.aspects.frodo-apps = {
     at = yen.host.frodo;
@@ -36,9 +36,9 @@
 
   # vic's laptop packages: written for the user scope, not for the literal "vic".
   yen.aspects.frodo-user = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.user
-      (at.under yen.host.frodo)
+      (yen.at.under yen.host.frodo)
     ];
     account =
       { user, pkgs, ... }:

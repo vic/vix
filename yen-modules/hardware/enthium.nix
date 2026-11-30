@@ -1,13 +1,12 @@
 # enthium: Enthium keyboard layout, on hosts that list yen.layout.enthium.
 {
   yen,
-  at,
   inputs,
   ...
 }:
 {
   yen.aspects.enthium = {
-    at = yen.kinds.host.where { layouts = at.contains yen.layout.enthium; };
+    at = yen.kinds.host.where { layouts = yen.at.contains yen.layout.enthium; };
     flake-file.inputs.enthium = {
       url = "github:sunaku/enthium";
       flake = false;

@@ -1,7 +1,6 @@
 # flake-file: root sink evaluating `flake-file` emissions into `write-flake`, `write-lock`, and `checks.<sys>.flake-file`.
 {
   yen,
-  reduce,
   lib,
   inputs,
   ...
@@ -20,7 +19,7 @@ let
 in
 {
   yen.kinds.root.sinks.flake-file = {
-    reduce = reduce.merge;
+    reduce = yen.reduce.merge;
     into.out =
       { flake-file, ... }:
       (e: {

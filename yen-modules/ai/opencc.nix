@@ -1,7 +1,6 @@
 # Native Yen kit `ai-opencc`: OpenAI-compatible API talking to local Claude Code sessions.
 {
   yen,
-  types,
   inputs,
   ...
 }:
@@ -10,7 +9,7 @@ let
 in
 {
   yen.kits.ai-opencc.roles.user = {
-    settings.port = types.opt types.port 9898;
+    settings.port = yen.types.opt yen.types.port 9898;
     ports =
       { settings, ... }:
       [

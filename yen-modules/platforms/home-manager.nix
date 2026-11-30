@@ -1,10 +1,7 @@
 # home-manager: walled standalone `home` kind (`wall = true` replaces 8-sink string walls!),
-# `homeManager` + `homeLinux`/`homeDarwin` sinks, and pure-Datalog `at.nearest` platform selectors.
+# `homeManager` + `homeLinux`/`homeDarwin` sinks, and pure-Datalog `yen.at.nearest` platform selectors.
 {
   yen,
-  at,
-  types,
-  reduce,
   lib,
   ...
 }:
@@ -24,18 +21,18 @@ in
     ];
     fields = {
       user = yen.kinds.user;
-      on = types.maybe yen.kinds.host;
-      graphical = types.opt types.bool false;
+      on = yen.types.maybe yen.kinds.host;
+      graphical = yen.types.opt yen.types.bool false;
     };
     spawns.user = s: { ${s.user.name} = s.user; };
   };
 
-  yen.kinds.host.spawns.home = yen.lib.pointing yen.kinds.home.fields.on yen.home;
+  yen.kinds.host.spawns.home = yen.pointing yen.kinds.home.fields.on yen.home;
 
   yen.kinds.user.sinks = {
     homeManager = {
-      at = at.under yen.kinds.place;
-      reduce = reduce.modules;
+      at = yen.at.under yen.kinds.place;
+      reduce = yen.reduce.modules;
       allowOrphan = true;
       intoParent.os =
         { user, homeManager, ... }:
@@ -64,40 +61,40 @@ in
     };
     homeLinux = {
       at = yen.aspects.on-linux;
-      reduce = reduce.modules;
+      reduce = yen.reduce.modules;
       allowOrphan = true;
-      into.homeManager = { homeLinux, ... }: yen.lib.many homeLinux;
+      into.homeManager = { homeLinux, ... }: yen.many homeLinux;
     };
     homeDarwin = {
       at = yen.aspects.on-darwin;
-      reduce = reduce.modules;
+      reduce = yen.reduce.modules;
       allowOrphan = true;
-      into.homeManager = { homeDarwin, ... }: yen.lib.many homeDarwin;
+      into.homeManager = { homeDarwin, ... }: yen.many homeDarwin;
     };
   };
 
   yen.aspects.hm-nixos = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.linux
-      (at.has yen.kinds.user)
+      (yen.at.has yen.kinds.user)
     ];
     nixos = { scope, ... }: { imports = [ scope.channel.home-manager.nixosModules.home-manager ]; };
   };
 
   yen.aspects.hm-darwin = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.mac
-      (at.has yen.kinds.user)
+      (yen.at.has yen.kinds.user)
     ];
     darwin = { mac, ... }: { imports = [ mac.channel.home-manager.darwinModules.home-manager ]; };
   };
 
-  yen.aspects.on-linux.at = at.all [
+  yen.aspects.on-linux.at = yen.at.all [
     yen.kinds.user
-    (at.nearest yen.kinds.place (yen.kinds.place.where { system.darwin = false; }))
+    (yen.at.nearest yen.kinds.place (yen.kinds.place.where { system.darwin = false; }))
   ];
-  yen.aspects.on-darwin.at = at.all [
+  yen.aspects.on-darwin.at = yen.at.all [
     yen.kinds.user
-    (at.nearest yen.kinds.place (yen.kinds.place.where { system.darwin = true; }))
+    (yen.at.nearest yen.kinds.place (yen.kinds.place.where { system.darwin = true; }))
   ];
 }

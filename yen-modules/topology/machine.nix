@@ -2,7 +2,6 @@
 # Inheritance hierarchy: place -> machine -> { mac, linux -> { host, guest } }.
 {
   yen,
-  types,
   lib,
   ...
 }:
@@ -82,12 +81,12 @@ in
   yen.kinds.machine = {
     extends = yen.kinds.place;
     fields = {
-      users = types.opt (types.listOf yen.kinds.user) [ ];
-      workstation = types.opt types.bool false;
-      sharedPkgs = types.opt types.bool false;
+      users = yen.types.opt (yen.types.listOf yen.kinds.user) [ ];
+      workstation = yen.types.opt yen.types.bool false;
+      sharedPkgs = yen.types.opt yen.types.bool false;
       impermanence = {
-        enable = types.opt types.bool false;
-        wipeRoot = types.opt types.bool false;
+        enable = yen.types.opt yen.types.bool false;
+        wipeRoot = yen.types.opt yen.types.bool false;
       };
     };
   };
@@ -99,19 +98,19 @@ in
   yen.kinds.host = {
     extends = yen.kinds.linux;
     fields = {
-      facterFile = types.maybe types.path;
-      cpu = types.derive (types.maybe yen.kinds.cpu) facterCpu;
-      gpu = types.derive (types.maybe yen.kinds.gpu) facterGpu;
-      wifi = types.maybe yen.kinds.wifi;
-      keyboard = types.maybe yen.kinds.keyboard;
-      firmware = types.maybe yen.kinds.firmware;
-      form = types.maybe yen.kinds.form;
-      desktops = types.opt (types.listOf yen.kinds.desktop) [ ];
-      layouts = types.opt (types.listOf yen.kinds.layout) [ ];
-      locale = types.opt types.str "en_US.UTF-8";
-      timeZone = types.opt types.str "UTC";
-      xkbLayout = types.opt types.str "us";
-      xkbVariant = types.opt types.str "";
+      facterFile = yen.types.maybe yen.types.path;
+      cpu = yen.types.derive (yen.types.maybe yen.kinds.cpu) facterCpu;
+      gpu = yen.types.derive (yen.types.maybe yen.kinds.gpu) facterGpu;
+      wifi = yen.types.maybe yen.kinds.wifi;
+      keyboard = yen.types.maybe yen.kinds.keyboard;
+      firmware = yen.types.maybe yen.kinds.firmware;
+      form = yen.types.maybe yen.kinds.form;
+      desktops = yen.types.opt (yen.types.listOf yen.kinds.desktop) [ ];
+      layouts = yen.types.opt (yen.types.listOf yen.kinds.layout) [ ];
+      locale = yen.types.opt yen.types.str "en_US.UTF-8";
+      timeZone = yen.types.opt yen.types.str "UTC";
+      xkbLayout = yen.types.opt yen.types.str "us";
+      xkbVariant = yen.types.opt yen.types.str "";
     };
   };
 

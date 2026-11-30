@@ -3,7 +3,6 @@
 # - `user` role: wires `sops-nix` Home Manager module from the user's `secrets` sink
 {
   yen,
-  types,
   lib,
   inputs,
   ...
@@ -16,8 +15,8 @@ in
   yen.kits.sops-secrets.roles = {
     fleet = {
       settings = {
-        secretsDir = types.maybe types.path;
-        relPath = types.opt types.str "secrets";
+        secretsDir = yen.types.maybe yen.types.path;
+        relPath = yen.types.opt yen.types.str "secrets";
       };
       errors =
         { sops, settings, ... }:
@@ -31,9 +30,9 @@ in
 
     user = {
       settings = {
-        defaultSopsFile = types.maybe types.path;
-        ageSshKeyPaths = types.opt (types.listOf types.str) [ ];
-        validateSopsFiles = types.opt types.bool false;
+        defaultSopsFile = yen.types.maybe yen.types.path;
+        ageSshKeyPaths = yen.types.opt (yen.types.listOf yen.types.str) [ ];
+        validateSopsFiles = yen.types.opt yen.types.bool false;
       };
       flake-file.inputs.sops-nix = {
         url = "github:Mic92/sops-nix";

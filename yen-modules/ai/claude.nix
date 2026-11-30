@@ -3,7 +3,6 @@
 # into `programs.claude-code` + store-pinned `known_marketplaces.json`, plus reusable base aspects.
 {
   yen,
-  types,
   inputs,
   lib,
   ...
@@ -15,11 +14,11 @@ in
 {
   yen.kits.ai-claude.roles.user = {
     settings = {
-      theme = types.opt types.str "auto";
-      verbose = types.opt types.bool true;
-      effortLevel = types.opt types.str "xhigh";
-      autoMemoryDirectory = types.opt types.str "~/.claude/memory";
-      enableNixLsp = types.opt types.bool true;
+      theme = yen.types.opt yen.types.str "auto";
+      verbose = yen.types.opt yen.types.bool true;
+      effortLevel = yen.types.opt yen.types.str "xhigh";
+      autoMemoryDirectory = yen.types.opt yen.types.str "~/.claude/memory";
+      enableNixLsp = yen.types.opt yen.types.bool true;
     };
     unfree = [
       "copilot-language-server"

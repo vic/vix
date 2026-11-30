@@ -1,12 +1,12 @@
 # Native Yen kit `facter`: wires `<dir>/<host>.json` to `hardware.facter.reportPath`.
 {
-  types,
+  yen,
   lib,
   ...
 }:
 {
   yen.kits.facter.roles.default = {
-    settings.dir = types.path;
+    settings.dir = yen.types.path;
     nixos =
       { host, settings, ... }:
       (

@@ -1,17 +1,14 @@
 # Unfree: any scope allows unfree packages by name; machines inherit `unfree` via `machine`!
 {
   yen,
-  at,
-  types,
-  reduce,
   lib,
   ...
 }:
 let
   names = {
-    reduce = reduce.flat;
+    reduce = yen.reduce.flat;
     allowOrphan = true;
-    of = types.listOf types.str;
+    of = yen.types.listOf yen.types.str;
   };
   accept =
     { unfree, ... }:
@@ -27,7 +24,7 @@ in
   };
 
   yen.aspects.unfree = {
-    at = at.anyOf [
+    at = yen.at.anyOf [
       yen.kinds.machine
       yen.kinds.user
     ];

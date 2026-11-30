@@ -2,8 +2,6 @@
 # Declare fleet-specific cachix caches by emitting to `caches` in your fleet's `modules/`.
 {
   yen,
-  at,
-  reduce,
   ...
 }:
 let
@@ -11,7 +9,7 @@ let
 in
 {
   yen.kinds.machine.sinks.caches = {
-    reduce = reduce.flat;
+    reduce = yen.reduce.flat;
     allowOrphan = true;
     into.os =
       { caches, ... }:
@@ -24,7 +22,7 @@ in
   };
 
   yen.kinds.root.sinks.caches = {
-    reduce = reduce.flat;
+    reduce = yen.reduce.flat;
     into.flake-file =
       { caches, ... }:
       if caches == [ ] then
@@ -39,7 +37,7 @@ in
   };
 
   yen.aspects.nix-settings = {
-    at = at.anyOf [
+    at = yen.at.anyOf [
       (yen.kinds.host.where { workstation = true; })
       (yen.kinds.host.where { form = yen.form.wsl; })
       (yen.kinds.mac.where { workstation = true; })

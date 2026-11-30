@@ -1,12 +1,12 @@
 # no-gui: flake checks fail when a headless home (standalone or guest) installs a gui .desktop entry.
-{ yen, at, ... }:
+{ yen, ... }:
 let
   headless =
     kind:
-    at.all [
+    yen.at.all [
       yen.kinds.user
-      (at.under kind)
-      (at.not yen.aspects.on-graphical)
+      (yen.at.under kind)
+      (yen.at.not yen.aspects.on-graphical)
     ];
   check = system: name: homePath: {
     ${system.name}."no-gui-${name}" = system.legacyPackages.runCommand "no-gui-${name}" { } ''

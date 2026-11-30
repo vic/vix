@@ -1,7 +1,6 @@
 # infra checks: ref-typed host facts verified against realized NixOS configs (`checks.x86_64-linux.infra-<host>`).
 {
   yen,
-  reduce,
   lib,
   inputs,
   ...
@@ -28,7 +27,7 @@ let
 in
 {
   yen.kinds.root.sinks.infra = {
-    reduce = reduce.merge;
+    reduce = yen.reduce.merge;
     into.out =
       { infra, out, ... }:
       {
@@ -51,10 +50,10 @@ in
         ${host.name} = {
           hostname = fact [ "networking" "hostName" ] host.name;
         }
-        // lib.optionalAttrs (yen.lib.same host.keyboard yen.keyboard.macos) {
+        // lib.optionalAttrs (yen.same host.keyboard yen.keyboard.macos) {
           keyd = fact [ "services" "keyd" "enable" ] true;
         }
-        // lib.optionalAttrs (yen.lib.same host.gpu yen.gpu.nvidia) {
+        // lib.optionalAttrs (yen.same host.gpu yen.gpu.nvidia) {
           nvidia = {
             path = [
               "services"
@@ -64,7 +63,7 @@ in
             has = "nvidia";
           };
         }
-        // lib.optionalAttrs (lib.any (yen.lib.same yen.layout.enthium) host.layouts) {
+        // lib.optionalAttrs (lib.any (yen.same yen.layout.enthium) host.layouts) {
           enthium = fact [ "services" "xserver" "xkb" "extraLayouts" "enthium" "description" ] "Enthium";
         }
         // lib.optionalAttrs host.impermanence.enable (

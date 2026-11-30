@@ -1,5 +1,5 @@
 # bitstream (vini): vic's lean headless home.
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.home.bitstream = {
     user = yen.user.vic;
@@ -7,9 +7,9 @@
   };
 
   yen.aspects.bitstream = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.user
-      (at.under yen.home.bitstream)
+      (yen.at.under yen.home.bitstream)
     ];
     homeManager = {
       programs.zsh.enable = true;

@@ -1,7 +1,6 @@
 # Fleet helpers: pure values every module reads as `yen.helpers`.
 {
   yen,
-  at,
   lib,
   ...
 }:
@@ -43,7 +42,7 @@ in
     # nixpkgs of a machine or home: its channel, its system
     pkgsOf = m: m.channel.nixpkgs.legacyPackages.${m.system.name};
     # Declarative Datalog selectors for vim features and env languages (ref-typed!)
-    vimHas = f: yen.kinds.vim.where { features = at.contains f; };
-    envHas = l: yen.kinds.env.where { langs = at.contains l; };
+    vimHas = f: yen.kinds.vim.where { features = yen.at.contains f; };
+    envHas = l: yen.kinds.env.where { langs = yen.at.contains l; };
   };
 }

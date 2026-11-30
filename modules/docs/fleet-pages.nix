@@ -210,7 +210,7 @@ in
           ## SSH topology and cycle detection
 
           Each `yen.ssh-host.*` instance generates a `programs.ssh` match block, and `forwardsServedBy` automatically turns a home's declared `ports` into local SSH forwards (`10000 + port`).
-          A ${d.cyclejs} aspect (`ssh-jumps` in `modules/topology/ssh-hosts.nix`) runs `yen.lib.graphs.cycles` across all `proxyJump` hops so a routing loop fails closed before deployment.
+          A ${d.cyclejs} aspect (`ssh-jumps` in `modules/topology/ssh-hosts.nix`) runs `yen.graphs.cycles` across all `proxyJump` hops so a routing loop fails closed before deployment.
 
           Next, inspect every invariant, reactive guard, and CLI query in [Invariants & Live Queries](/verify/invariants-and-queries/).
         '';

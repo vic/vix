@@ -1446,11 +1446,11 @@
     },
     "yen": {
       "locked": {
-        "lastModified": 1795983856,
-        "narHash": "sha256-+kE3I8IiqV0CP65axUhv6txu3srU1PsmZZSW+g5O9mM=",
+        "lastModified": 1796081347,
+        "narHash": "sha256-H+vpAas+M0sR6iVCF2h7kXo4a9fkvVrNeqJN4GCFDWM=",
         "owner": "vic",
         "repo": "yen",
-        "rev": "9f7f939d99c0cd42de133c6c670ae66ba07b4671",
+        "rev": "509442d94c422b291aa031b748f8e732c4e24c67",
         "type": "github"
       },
       "original": {

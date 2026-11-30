@@ -1,8 +1,6 @@
 # MicroVM guests: a guest runs on a host (routed tap, host nix store shared); the host gets the microvm host module.
 {
   yen,
-  at,
-  types,
   inputs,
   ...
 }:
@@ -33,13 +31,13 @@ let
   };
 in
 {
-  yen.kinds.host.spawns.guest = yen.lib.pointing yen.kinds.guest.fields.on yen.guest;
+  yen.kinds.host.spawns.guest = yen.pointing yen.kinds.guest.fields.on yen.guest;
 
   yen.kinds.guest = {
     fields = {
       on = yen.kinds.host;
-      addr = types.str;
-      macAddress = types.str;
+      addr = yen.types.str;
+      macAddress = yen.types.str;
     };
     spawns.user = yen.helpers.usersOf;
     sinks.nixos.intoParent.nixos =
@@ -99,9 +97,9 @@ in
   };
 
   yen.aspects.vm-host = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.host
-      (at.has yen.kinds.guest)
+      (yen.at.has yen.kinds.guest)
     ];
     cycle =
       { tree, ... }:

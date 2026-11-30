@@ -1,13 +1,11 @@
 # Native Yen kit `github-runner`: bare GitHub Actions runner claiming its system on the root `runners` sink.
 {
   yen,
-  at,
-  types,
   ...
 }:
 {
   yen.kits.github-runner.roles.runner = {
-    settings.label = types.str;
+    settings.label = yen.types.str;
     runners =
       { settings, machine, ... }:
       [
@@ -29,7 +27,7 @@
     };
   };
 
-  yen.aspects.ci-runner.at = at.all [
+  yen.aspects.ci-runner.at = yen.at.all [
     yen.kinds.machine
     yen.kits.github-runner.roles.runner
   ];

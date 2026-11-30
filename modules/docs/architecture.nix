@@ -163,12 +163,12 @@ in
           ]
           [
             "`yen.aspects.vic-full`"
-            "`vic-headless` outside ISO installers (`at.not (at.under yen.aspects.installer)`)"
+            "`vic-headless` outside ISO installers (`yen.at.not (yen.at.under yen.aspects.installer)`)"
             "Full dev toolchains, editors, AI helpers, and heavier packages"
           ]
           [
             "`yen.aspects.vic-gui`"
-            "`vic-headless` under any `graphical` place (`at.nearest yen.kinds.place`)"
+            "`vic-headless` under any `graphical` place (`yen.at.nearest yen.kinds.place`)"
             "Browsers, Ghostty/iTerm2 terminals, GUI Neovim wrappers"
           ]
           [
@@ -204,7 +204,7 @@ in
 
       Vix packages reusable multi-machine patterns as kits so host files stay declarative.
 
-      - **`yen.kits.github-runner`** (`modules/kits/github-runner.nix`): binds bare CI runners (`tom`, `bill`, `bert`). Each runner emits its label to the keyed `runners` sink (`reduce.keyed`), enforcing one runner per system.
+      - **`yen.kits.github-runner`** (`modules/kits/github-runner.nix`): binds bare CI runners (`tom`, `bill`, `bert`). Each runner emits its label to the keyed `runners` sink (`yen.reduce.keyed`), enforcing one runner per system.
       - **`yen.kits.facter`** (`modules/kits/hardware.nix`): binds one `hardware` assembly across every `yen.kinds.host`, wiring `hosts/_facter/<host>.json` into `hardware.facter.reportPath` whenever a report exists.
 
       ${d.file ../../yen-modules/kits/facter.nix "yen-modules/kits/facter.nix"}

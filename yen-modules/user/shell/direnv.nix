@@ -1,7 +1,6 @@
 # shell-direnv: opt-in nix-direnv + use_nix_installables helper; machines with users keep devshell closures alive.
 {
   yen,
-  at,
   ...
 }:
 let
@@ -22,9 +21,9 @@ in
 
   # Keep devshell closures alive across GC on every machine with users
   yen.aspects.direnv-host = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.machine
-      (at.has yen.kinds.user)
+      (yen.at.has yen.kinds.user)
     ];
     os = {
       nix.settings.keep-outputs = true;

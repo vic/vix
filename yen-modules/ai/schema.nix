@@ -4,8 +4,6 @@
 # Both `yen.kits.ai-claude` and `yen.kits.ai-antigravity` consume these exact same sinks independently!
 {
   yen,
-  types,
-  reduce,
   lib,
   ...
 }:
@@ -44,42 +42,42 @@ in
 
   yen.kinds.user.sinks = {
     claude = {
-      reduce = reduce.layers;
+      reduce = yen.reduce.layers;
       allowOrphan = true;
     };
     ai-mcp = {
-      reduce = reduce.list;
+      reduce = yen.reduce.list;
       allowOrphan = true;
     };
     ai-skills = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       allowOrphan = true;
     };
     ai-agents = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       allowOrphan = true;
     };
     ai-rules = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       allowOrphan = true;
     };
     ai-context = {
-      reduce = reduce.last;
+      reduce = yen.reduce.last;
       allowOrphan = true;
     };
     ai-memory = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       allowOrphan = true;
     };
     ai-marketplaces = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       allowOrphan = true;
-      of = types.attrsOf types.str;
+      of = yen.types.attrsOf yen.types.str;
     };
     ai-plugins = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       allowOrphan = true;
-      of = types.attrsOf types.bool;
+      of = yen.types.attrsOf yen.types.bool;
     };
   };
 

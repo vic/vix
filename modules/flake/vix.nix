@@ -1,7 +1,6 @@
 # Vix flake particularities: flake-file metadata, cachix, treefmt excludes, locale, and fleet assemblies.
 {
   yen,
-  at,
   ...
 }:
 let
@@ -62,7 +61,7 @@ in
   };
 
   yen.aspects.vix-workstation-caches = {
-    at = at.anyOf [
+    at = yen.at.anyOf [
       (yen.kinds.host.where { workstation = true; })
       (yen.kinds.host.where { form = yen.form.wsl; })
       (yen.kinds.mac.where { workstation = true; })

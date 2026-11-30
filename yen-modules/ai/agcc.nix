@@ -1,7 +1,6 @@
 # Native Yen kit `ai-agcc`: Anthropic & OpenAI API bridge over a warm `agy acp` (Antigravity) + `claudy`.
 {
   yen,
-  types,
   inputs,
   ...
 }:
@@ -11,7 +10,7 @@ let
 in
 {
   yen.kits.ai-agcc.roles.user = {
-    settings.port = types.opt types.port 9899;
+    settings.port = yen.types.opt yen.types.port 9899;
     ports =
       { settings, ... }:
       [

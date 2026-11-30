@@ -2,7 +2,6 @@
 # and personal dotfile bindings.
 {
   yen,
-  at,
   lib,
   ...
 }:
@@ -90,7 +89,7 @@
   };
 
   yen.aspects.vic-personal-dots-full-gui = {
-    at = at.all [
+    at = yen.at.all [
       yen.aspects.vic-full
       yen.aspects.vic-gui
     ];

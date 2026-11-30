@@ -141,7 +141,7 @@ in
               ]
               [
                 "Roles & tiers via Datalog selectors"
-                "[`yen-modules/roles/roles.nix`](yen-modules/roles/roles.nix) and [`yen-modules/roles/user-tiers.nix`](yen-modules/roles/user-tiers.nix) (`at.nearest`, `at.under`, `at.not`)"
+                "[`yen-modules/roles/roles.nix`](yen-modules/roles/roles.nix) and [`yen-modules/roles/user-tiers.nix`](yen-modules/roles/user-tiers.nix) (`yen.at.nearest`, `yen.at.under`, `yen.at.not`)"
               ]
               [
                 "Reusable `yen.kits` & `parts` assemblies"

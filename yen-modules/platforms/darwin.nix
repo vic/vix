@@ -1,7 +1,6 @@
 # nix-darwin: the mac kind and the darwin sink; os fans out to darwin.
 {
   yen,
-  reduce,
   ...
 }:
 {
@@ -9,7 +8,7 @@
     spawns.user = yen.helpers.usersOf;
     sinks = {
       darwin = {
-        reduce = reduce.modules;
+        reduce = yen.reduce.modules;
         allowOrphan = true;
         into.out =
           { mac, darwin, ... }:
@@ -20,7 +19,7 @@
             };
           };
       };
-      os.into.darwin = { os, ... }: yen.lib.many os;
+      os.into.darwin = { os, ... }: yen.many os;
     };
   };
 }

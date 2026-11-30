@@ -1,7 +1,6 @@
 # Root of the scope tree and the systems flake outputs are built for.
 {
   yen,
-  types,
   inputs,
   lib,
   ...
@@ -18,9 +17,9 @@ in
   };
 
   yen.kinds.system.fields = {
-    darwin = types.opt types.bool false;
+    darwin = yen.types.opt yen.types.bool false;
     # nixpkgs for flake outputs at a system (machines build with their channel)
-    legacyPackages = types.any;
+    legacyPackages = yen.types.any;
   };
   yen.system.x86_64-linux.legacyPackages = pkgs.x86_64-linux;
   yen.system.aarch64-linux.legacyPackages = pkgs.aarch64-linux;

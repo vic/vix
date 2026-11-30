@@ -2,7 +2,6 @@
 {
   inputs,
   yen,
-  at,
   ...
 }:
 {
@@ -23,9 +22,9 @@
   };
 
   yen.aspects.wsl-user = {
-    at = at.all [
+    at = yen.at.all [
       (yen.kinds.user.where { admin = true; })
-      (at.under yen.aspects.wsl)
+      (yen.at.under yen.aspects.wsl)
     ];
     primary-user = { user, ... }: user.name;
   };

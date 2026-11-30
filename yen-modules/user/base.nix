@@ -1,7 +1,6 @@
 # base: opt-in nix-index + comma, empty nix.registry, and trash-put HM backup on Linux hosts with users.
 {
   yen,
-  at,
   inputs,
   ...
 }:
@@ -24,9 +23,9 @@
   };
 
   yen.aspects.hm-backup-trash = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.linux
-      (at.has yen.kinds.user)
+      (yen.at.has yen.kinds.user)
     ];
     nixos = { pkgs, ... }: { home-manager.backupCommand = "${pkgs.trash-cli}/bin/trash-put"; };
   };

@@ -3,8 +3,6 @@
 # and Datalog invariant (`every-doc-page-has-summary`).
 {
   yen,
-  types,
-  reduce,
   inputs,
   ...
 }:
@@ -260,24 +258,24 @@ in
   yen.helpers.docs = docsHelper;
 
   yen.kinds.docSection.fields = {
-    title = types.str;
-    order = types.int;
+    title = yen.types.str;
+    order = yen.types.int;
   };
 
   yen.kinds.docPage = {
     fields = {
-      title = types.str;
+      title = yen.types.str;
       section = yen.kinds.docSection;
-      route = types.derive types.str (p: "${p.section.name}/${p.name}");
-      order = types.opt types.int 100;
-      summary = types.str;
-      editUrl = types.maybe types.str;
-      frontmatter = types.opt types.attrs { };
-      readmeOnly = types.opt types.bool false;
-      badge = types.maybe types.str;
+      route = yen.types.derive yen.types.str (p: "${p.section.name}/${p.name}");
+      order = yen.types.opt yen.types.int 100;
+      summary = yen.types.str;
+      editUrl = yen.types.maybe yen.types.str;
+      frontmatter = yen.types.opt yen.types.attrs { };
+      readmeOnly = yen.types.opt yen.types.bool false;
+      badge = yen.types.maybe yen.types.str;
     };
     sinks.docBody = {
-      reduce = reduce.one;
+      reduce = yen.reduce.one;
       into = {
         docSiteFiles =
           { docPage, docBody, ... }:
@@ -302,10 +300,10 @@ in
   yen.kinds.root = {
     spawns.docPage = _: yen.docPage;
     sinks = {
-      docSiteFiles.reduce = reduce.merge;
-      docSidebar.reduce = reduce.list;
+      docSiteFiles.reduce = yen.reduce.merge;
+      docSidebar.reduce = yen.reduce.list;
       docAssertions = {
-        reduce = reduce.merge;
+        reduce = yen.reduce.merge;
         into.out =
           { docAssertions, ... }:
           {
@@ -341,10 +339,10 @@ in
 
   yen.kits.docs-site.roles.site = {
     settings = {
-      name = types.opt types.str "Fleet";
-      branches = types.opt (types.listOf types.str) [ "main" ];
-      machinesRoute = types.opt types.str "fleet/machines";
-      emitPagesWorkflow = types.opt types.bool true;
+      name = yen.types.opt yen.types.str "Fleet";
+      branches = yen.types.opt (yen.types.listOf yen.types.str) [ "main" ];
+      machinesRoute = yen.types.opt yen.types.str "fleet/machines";
+      emitPagesWorkflow = yen.types.opt yen.types.bool true;
     };
     cycle =
       {

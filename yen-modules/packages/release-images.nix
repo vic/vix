@@ -38,6 +38,6 @@ in
             }) (onSys (tree.select wslHosts))
           );
       })
-        (lib.filter (h: yen.lib.same h.system system.ref));
+        (lib.filter (h: yen.same h.system system.ref));
   };
 }

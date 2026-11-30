@@ -3,7 +3,6 @@
 # or skip the kit and `use = [ ... ]` individual aspects directly!
 {
   yen,
-  at,
   ...
 }:
 {
@@ -51,7 +50,7 @@
   };
 
   yen.aspects.dev-workspace-full-gui = {
-    at = at.all [
+    at = yen.at.all [
       yen.kits.dev-workspace.roles.full
       yen.kits.dev-workspace.roles.gui
     ];

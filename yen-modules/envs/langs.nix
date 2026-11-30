@@ -1,7 +1,6 @@
 # envs: ref-typed `yen.kinds.lang` and tools for each language (zero string enums!).
 {
   yen,
-  types,
   inputs,
   ...
 }:
@@ -73,7 +72,7 @@ in
     rust = { };
   };
 
-  yen.kinds.env.fields.langs = types.listOf yen.kinds.lang;
+  yen.kinds.env.fields.langs = yen.types.listOf yen.kinds.lang;
   yen.aspects = builtins.listToAttrs (
     map (lang: {
       name = "env-${lang}";

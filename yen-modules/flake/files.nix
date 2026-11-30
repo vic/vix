@@ -1,7 +1,6 @@
 # files: repo files generated via sini/files (`packages.x86_64-linux.write-files` + per-file checks).
 {
   yen,
-  reduce,
   inputs,
   ...
 }:
@@ -22,7 +21,7 @@ let
 in
 {
   yen.kinds.root.sinks.files = {
-    reduce = reduce.modules;
+    reduce = yen.reduce.modules;
     allowOrphan = true;
     into.out =
       { files, ... }:

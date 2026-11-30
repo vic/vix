@@ -1,14 +1,12 @@
 # Nix features: any scope asks for experimental features; each machine inherits `nix-features` via `machine`.
 {
   yen,
-  types,
-  reduce,
   ...
 }:
 {
   yen.kinds.machine.sinks.nix-features = {
-    reduce = reduce.flat;
-    of = types.listOf types.str;
+    reduce = yen.reduce.flat;
+    of = yen.types.listOf yen.types.str;
   };
 
   yen.aspects.nix-features-base = {

@@ -1,8 +1,6 @@
 # NixOS: the host kind, nixos/os/account sinks, and opt-in sharedPkgs leader/follower deduplication.
 {
   yen,
-  at,
-  reduce,
   lib,
   ...
 }:
@@ -46,9 +44,7 @@ let
     lib.head (
       lib.sort (a: b: a < b) (
         map (e: e.value.name) (
-          lib.filter (
-            e: yen.lib.same e.value.channel host.channel && yen.lib.same e.value.system host.system
-          ) es
+          lib.filter (e: yen.same e.value.channel host.channel && yen.same e.value.system host.system) es
         )
       )
     );
@@ -80,7 +76,7 @@ in
   };
 
   yen.kinds.root.sinks.shared-pkgs = {
-    reduce = reduce.elements;
+    reduce = yen.reduce.elements;
     allowOrphan = true;
   };
 
@@ -108,16 +104,16 @@ in
   };
 
   yen.kinds.machine.sinks.os = {
-    reduce = reduce.modules;
+    reduce = yen.reduce.modules;
     allowOrphan = true;
   };
 
   yen.kinds.linux.sinks = {
     nixos = {
-      reduce = reduce.modules;
+      reduce = yen.reduce.modules;
       allowOrphan = true;
     };
-    os.into.nixos = { os, ... }: yen.lib.many os;
+    os.into.nixos = { os, ... }: yen.many os;
   };
 
   yen.kinds.host = {
@@ -147,8 +143,8 @@ in
   };
 
   yen.kinds.user.sinks.account = {
-    at = at.under yen.kinds.machine;
-    reduce = reduce.modules;
+    at = yen.at.under yen.kinds.machine;
+    reduce = yen.reduce.modules;
     allowOrphan = true;
     intoParent.os = { user, account, ... }: asUser user account;
   };

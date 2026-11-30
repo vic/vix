@@ -1,20 +1,18 @@
 # autologin: the display manager logs in the user a host names. The user must live on that host.
 {
   yen,
-  at,
-  types,
   lib,
   ...
 }:
 {
-  yen.kinds.host.fields.autologin = types.maybe yen.kinds.user;
+  yen.kinds.host.fields.autologin = yen.types.maybe yen.kinds.user;
 
   yen.aspects.autologin = {
-    at = yen.kinds.host.where { autologin = at.exists; };
+    at = yen.kinds.host.where { autologin = yen.at.exists; };
     errors =
       { host, ... }:
       lib.optional (
-        !lib.any (yen.lib.same host.autologin) host.users
+        !lib.any (yen.same host.autologin) host.users
       ) "autologin: ${host.name} logs in ${host.autologin.name}, who has no account there";
     nixos =
       { host, ... }:

@@ -1,7 +1,6 @@
-# Formatter: composable `treefmt` sink per system (`reduce.modules`), emitting `formatter.<sys>` and `checks.<sys>.fmt`.
+# Formatter: composable `treefmt` sink per system (`yen.reduce.modules`), emitting `formatter.<sys>` and `checks.<sys>.fmt`.
 {
   yen,
-  reduce,
   inputs,
   ...
 }:
@@ -14,7 +13,7 @@ let
 in
 {
   yen.kinds.system.sinks.treefmt = {
-    reduce = reduce.modules;
+    reduce = yen.reduce.modules;
     into = {
       formatter = { system, treefmt, ... }: (evalTreefmt system treefmt).config.build.wrapper;
       checks =

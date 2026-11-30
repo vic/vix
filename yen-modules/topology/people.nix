@@ -1,14 +1,13 @@
 # People: generic `user` kind (identity, login shell, VCS handles, admin) and user sinks.
 {
-  types,
-  reduce,
+  yen,
   lib,
   ...
 }:
 let
   list = {
-    reduce = reduce.flat;
-    of = types.listOf types.str;
+    reduce = yen.reduce.flat;
+    of = yen.types.listOf yen.types.str;
   };
   sorted = {
     reduce = es: {
@@ -21,16 +20,16 @@ in
 {
   yen.kinds.user = {
     fields = {
-      fullName = types.str;
-      email = types.str;
-      shell = types.maybe types.str;
-      admin = types.opt types.bool false;
-      githubUser = types.maybe types.str;
-      gitlabUser = types.maybe types.str;
-      sshSigningKey = types.opt types.str "~/.ssh/id_ed25519.pub";
+      fullName = yen.types.str;
+      email = yen.types.str;
+      shell = yen.types.maybe yen.types.str;
+      admin = yen.types.opt yen.types.bool false;
+      githubUser = yen.types.maybe yen.types.str;
+      gitlabUser = yen.types.maybe yen.types.str;
+      sshSigningKey = yen.types.opt yen.types.str "~/.ssh/id_ed25519.pub";
     };
     sinks = {
-      fish-functions.reduce = reduce.merge;
+      fish-functions.reduce = yen.reduce.merge;
       git-ignores = list;
       claude-allow = sorted;
     };

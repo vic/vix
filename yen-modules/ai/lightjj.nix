@@ -1,7 +1,6 @@
 # Native Yen kit `ai-lightjj`: Jujutsu browser UI + skill + systemd user service.
 {
   yen,
-  types,
   inputs,
   ...
 }:
@@ -11,8 +10,8 @@ in
 {
   yen.kits.ai-lightjj.roles.user = {
     settings = {
-      port = types.opt types.port 8765;
-      repoRelPath = types.maybe types.str;
+      port = yen.types.opt yen.types.port 8765;
+      repoRelPath = yen.types.maybe yen.types.str;
     };
     ports =
       { settings, ... }:

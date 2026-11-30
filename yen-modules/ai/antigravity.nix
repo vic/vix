@@ -3,7 +3,6 @@
 # Completely decoupled from `programs.claude-code` — works standalone or alongside Claude Code!
 {
   yen,
-  types,
   inputs,
   lib,
   ...
@@ -43,7 +42,7 @@ let
 in
 {
   yen.kits.ai-antigravity.roles.user = {
-    settings.enableIde = types.opt types.bool true;
+    settings.enableIde = yen.types.opt yen.types.bool true;
     unfree = [
       "antigravity-cli"
       "antigravity-ide"

@@ -1,13 +1,13 @@
 # Native Yen kit `repo-clean`: disk-reclaiming build cleaner (`kondo`) and stale `jj` workspace pruner.
 {
-  types,
+  yen,
   ...
 }:
 {
   yen.kits.repo-clean.roles.user = {
     settings = {
-      reposDir = types.opt types.str "hk";
-      prefix = types.opt types.str "repo";
+      reposDir = yen.types.opt yen.types.str "hk";
+      prefix = yen.types.opt yen.types.str "repo";
     };
     homeManager =
       { pkgs, settings, ... }:

@@ -1,8 +1,6 @@
 # Native Yen kit `ci-workflow`: generates `.github/workflows/ci.yml` from `runners`, `ci-jobs`, `checks`, and `jobs`.
 {
   yen,
-  types,
-  reduce,
   ...
 }:
 let
@@ -76,14 +74,14 @@ let
     );
 in
 {
-  yen.kinds.root.sinks.jobs.reduce = reduce.merge;
+  yen.kinds.root.sinks.jobs.reduce = yen.reduce.merge;
 
   yen.kits.ci-workflow.roles.repo = {
     settings = {
-      cachixName = types.maybe types.str;
-      branches = types.opt (types.listOf types.str) [ "main" ];
-      workflowPath = types.opt types.str ".github/workflows/ci.yml";
-      gateSystem = types.opt types.str "x86_64-linux";
+      cachixName = yen.types.maybe yen.types.str;
+      branches = yen.types.opt (yen.types.listOf yen.types.str) [ "main" ];
+      workflowPath = yen.types.opt yen.types.str ".github/workflows/ci.yml";
+      gateSystem = yen.types.opt yen.types.str "x86_64-linux";
     };
     jobs =
       {

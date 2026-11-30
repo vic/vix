@@ -1,6 +1,6 @@
 # Native Yen kit `rdesk`: two-role remote desktop kit (`server` on host, `client` on user).
 {
-  types,
+  yen,
   ...
 }:
 let
@@ -13,7 +13,7 @@ in
 {
   yen.kits.rdesk.roles = {
     server = {
-      settings.ports = types.opt (types.listOf types.port) defaultPorts;
+      settings.ports = yen.types.opt (yen.types.listOf yen.types.port) defaultPorts;
       unfree = [ "anydesk" ];
       ports =
         { settings, ... }:

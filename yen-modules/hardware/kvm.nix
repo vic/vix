@@ -1,8 +1,8 @@
 # kvm: AMD or Intel virtualization and microcode, on hosts with a ref-typed `cpu` (or facter report).
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.aspects.kvm = {
-    at = yen.kinds.host.where { cpu = at.exists; };
+    at = yen.kinds.host.where { cpu = yen.at.exists; };
     nixos =
       {
         host,

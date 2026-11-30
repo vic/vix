@@ -1,7 +1,6 @@
 # State versions: NixOS machines inherit `stateVersion` via `linux`; macs and homes use defaults.
 {
   yen,
-  types,
   ...
 }:
 let
@@ -11,7 +10,7 @@ let
     lib.setAttrByPath path (lib.mkDefault v);
 in
 {
-  yen.kinds.linux.fields.stateVersion = types.opt types.str "25.05";
+  yen.kinds.linux.fields.stateVersion = yen.types.opt yen.types.str "25.05";
 
   yen.aspects.nixos-state = {
     at = yen.kinds.linux;

@@ -1,8 +1,8 @@
 # kde-desktop: Plasma 6 on SDDM wayland, with avahi, on hosts that list yen.desktop.kde.
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.aspects.kde-desktop = {
-    at = yen.kinds.host.where { desktops = at.contains yen.desktop.kde; };
+    at = yen.kinds.host.where { desktops = yen.at.contains yen.desktop.kde; };
     nixos =
       { pkgs, ... }:
       {

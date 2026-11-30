@@ -1,9 +1,6 @@
-# CI: every buildable config emits one job record; `runners` uses `reduce.keyed` (one owner per system!).
+# CI: every buildable config emits one job record; `runners` uses `yen.reduce.keyed` (one owner per system!).
 {
   yen,
-  at,
-  types,
-  reduce,
   lib,
   ...
 }:
@@ -17,15 +14,15 @@ let
   mayFail = place: place.ciBroken != null;
 in
 {
-  yen.kinds.place.fields.ciBroken = types.maybe types.str;
+  yen.kinds.place.fields.ciBroken = yen.types.maybe yen.types.str;
 
   yen.kinds.root.sinks = {
     runners = {
-      reduce = reduce.keyed (r: r.system);
+      reduce = yen.reduce.keyed (r: r.system);
       allowOrphan = true;
     };
     ci-jobs = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       into.out =
         { ci-jobs, runners, ... }:
         {
@@ -37,9 +34,9 @@ in
   };
 
   yen.aspects.ci-runner-labels = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.system
-      (at.under yen.kits.ci-workflow.roles.repo)
+      (yen.at.under yen.kits.ci-workflow.roles.repo)
     ];
     errors =
       { system, runners, ... }:
@@ -65,9 +62,9 @@ in
   };
 
   yen.aspects.ci-home = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.user
-      (at.under yen.kinds.home)
+      (yen.at.under yen.kinds.home)
     ];
     ci-jobs =
       { home, user, ... }:
@@ -76,9 +73,9 @@ in
   };
 
   yen.aspects.ci-env = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.env
-      (at.under yen.system.x86_64-linux)
+      (yen.at.under yen.system.x86_64-linux)
     ];
     ci-jobs =
       { env, system, ... }:

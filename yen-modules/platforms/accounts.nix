@@ -2,32 +2,30 @@
 {
   lib,
   yen,
-  at,
-  reduce,
   ...
 }:
 let
   inherit (yen.helpers) place;
   homeOf =
     user: scope: if (place scope).system.darwin then "/Users/${user.name}" else "/home/${user.name}";
-  withShell = yen.kinds.user.where { shell = at.exists; };
-  onLinux = at.under yen.kinds.linux;
-  onMac = at.under yen.kinds.mac;
+  withShell = yen.kinds.user.where { shell = yen.at.exists; };
+  onLinux = yen.at.under yen.kinds.linux;
+  onMac = yen.at.under yen.kinds.mac;
 in
 {
   yen.kinds.mac.sinks = {
     login-shells = {
-      reduce = reduce.set;
+      reduce = yen.reduce.set;
       allowOrphan = true;
     };
     primary-user = {
-      reduce = reduce.maybe;
+      reduce = yen.reduce.maybe;
       allowOrphan = true;
     };
   };
 
   yen.kinds.host.sinks.primary-user = {
-    reduce = reduce.maybe;
+    reduce = yen.reduce.maybe;
     allowOrphan = true;
   };
 
@@ -48,7 +46,7 @@ in
   };
 
   yen.aspects.nixos-account = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.user
       onLinux
     ];
@@ -63,7 +61,7 @@ in
   };
 
   yen.aspects.admin = {
-    at = at.all [
+    at = yen.at.all [
       (yen.kinds.user.where { admin = true; })
       onLinux
     ];
@@ -76,7 +74,7 @@ in
   };
 
   yen.aspects.primary-user = {
-    at = at.all [
+    at = yen.at.all [
       (yen.kinds.user.where { admin = true; })
       onMac
     ];
@@ -98,7 +96,7 @@ in
   };
 
   yen.aspects.login-shell-nixos = {
-    at = at.all [
+    at = yen.at.all [
       withShell
       onLinux
     ];
@@ -111,7 +109,7 @@ in
   };
 
   yen.aspects.login-shell-darwin = {
-    at = at.all [
+    at = yen.at.all [
       withShell
       onMac
     ];

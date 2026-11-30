@@ -1,8 +1,8 @@
 # Niri session: the compositor, its helpers, and the keyring it expects.
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.aspects.niri-desktop = {
-    at = yen.kinds.host.where { desktops = at.contains yen.desktop.niri; };
+    at = yen.kinds.host.where { desktops = yen.at.contains yen.desktop.niri; };
     nixos =
       { lib, pkgs, ... }:
       {

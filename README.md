@@ -64,7 +64,7 @@ Vix is organized around decoupling facts from behavior, with zero `import-tree` 
 | --- | --- |
 | Kind inheritance (`extends`) & ref enums | [`yen-modules/topology/machine.nix`](yen-modules/topology/machine.nix) (`place -> machine -> linux -> host/guest`, `yen.cpu.*`, `yen.desktop.*`) |
 | Walled standalone homes (`wall = true`) | [`yen-modules/platforms/home-manager.nix`](yen-modules/platforms/home-manager.nix) (`passUp` isolates OS sinks while sharing user capabilities) |
-| Roles & tiers via Datalog selectors | [`yen-modules/roles/roles.nix`](yen-modules/roles/roles.nix) and [`yen-modules/roles/user-tiers.nix`](yen-modules/roles/user-tiers.nix) (`at.nearest`, `at.under`, `at.not`) |
+| Roles & tiers via Datalog selectors | [`yen-modules/roles/roles.nix`](yen-modules/roles/roles.nix) and [`yen-modules/roles/user-tiers.nix`](yen-modules/roles/user-tiers.nix) (`yen.at.nearest`, `yen.at.under`, `yen.at.not`) |
 | Reusable `yen.kits` & `parts` assemblies | [`yen-modules/kits/`](yen-modules/kits/) and [`yen-modules/ai/workspace.nix`](yen-modules/ai/workspace.nix) composed in [`modules/flake/vix.nix`](modules/flake/vix.nix) and [`modules/vic/user.nix`](modules/vic/user.nix) |
 | Harness-agnostic AI sinks | [`yen-modules/ai/schema.nix`](yen-modules/ai/schema.nix) (`ai-mcp`, `ai-skills`, `ai-agents`, `ai-rules`, `ai-context`, `ai-memory` shared by Claude Code & Antigravity) |
 | Pure-Nix `yen.relations` & `yen.invariants` | [`yen-modules/agent/invariants.nix`](yen-modules/agent/invariants.nix) (inspired by [Tupu](https://github.com/vic/tupu): `secrets-need-trusted`, `runners-no-users`, `workstation-has-user`) |

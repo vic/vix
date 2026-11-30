@@ -2,8 +2,6 @@
 # when a checkout path is configured, or pure store copy otherwise.
 {
   yen,
-  types,
-  reduce,
   lib,
   ...
 }:
@@ -24,15 +22,15 @@ let
 in
 {
   yen.kinds.user.sinks.dots = {
-    reduce = reduce.merge;
-    of = types.attrsOf types.str;
+    reduce = yen.reduce.merge;
+    of = yen.types.attrsOf yen.types.str;
   };
 
   yen.kits.dotfiles.roles.user = {
     settings = {
-      dir = types.path;
-      relPath = types.str;
-      defaultCheckout = types.maybe types.str;
+      dir = yen.types.path;
+      relPath = yen.types.str;
+      defaultCheckout = yen.types.maybe yen.types.str;
     };
     errors =
       { dots, settings, ... }:

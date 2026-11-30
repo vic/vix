@@ -1,15 +1,14 @@
 # Package channels: which nixpkgs, home-manager and nix-darwin a machine builds with.
 {
   yen,
-  types,
   inputs,
   ...
 }:
 {
   yen.kinds.channel.fields = {
-    nixpkgs = types.any;
-    home-manager = types.any;
-    darwin = types.any;
+    nixpkgs = yen.types.any;
+    home-manager = yen.types.any;
+    darwin = yen.types.any;
   };
   yen.channel.unstable = {
     inherit (inputs) nixpkgs home-manager darwin;

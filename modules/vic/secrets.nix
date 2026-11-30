@@ -1,7 +1,6 @@
 # Vic's personal sops secrets, templates, ssh key symlinks, and sops helper packages.
 {
   yen,
-  at,
   inputs,
   ...
 }:
@@ -77,7 +76,7 @@
   };
 
   yen.aspects.sec-ops = {
-    at = at.all [
+    at = yen.at.all [
       yen.aspects.vic-full
       yen.aspects.vic-secrets
     ];

@@ -1,8 +1,8 @@
 # xfce-desktop: XFCE session, on hosts that list yen.desktop.xfce.
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.aspects.xfce-desktop = {
-    at = yen.kinds.host.where { desktops = at.contains yen.desktop.xfce; };
+    at = yen.kinds.host.where { desktops = yen.at.contains yen.desktop.xfce; };
     nixos =
       { lib, ... }:
       {

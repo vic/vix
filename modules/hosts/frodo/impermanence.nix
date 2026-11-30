@@ -1,7 +1,6 @@
 # frodo impermanence: system state persisted in /nix/persist, btrfs root rolled back each cold boot (design: vic/pm/notes/impermanence-design.md). /home is never wiped.
 {
   yen,
-  at,
   lib,
   inputs,
   ...
@@ -10,7 +9,7 @@ let
   # disko partition `root` of disk `main`; NVMe names swap between boots, so never /dev/nvmeX.
   dev = "/dev/disk/by-partlabel/disk-main-root";
   devUnit = "dev-disk-by\\x2dpartlabel-disk\\x2dmain\\x2droot.device";
-  wipeFrodo = at.all [
+  wipeFrodo = yen.at.all [
     yen.host.frodo
     (yen.kinds.host.where { impermanence.wipeRoot = true; })
   ];
@@ -138,9 +137,9 @@ in
   };
 
   yen.aspects.frodo-wipe-user = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.user
-      (at.under wipeFrodo)
+      (yen.at.under wipeFrodo)
     ];
     account =
       { sops, config, ... }:

@@ -1,6 +1,6 @@
 # Native Yen kit `ai-headroom`: local token-compression proxy + MCP server + ANTHROPIC_BASE_URL.
 {
-  types,
+  yen,
   lib,
   ...
 }:
@@ -24,10 +24,10 @@ in
 {
   yen.kits.ai-headroom.roles.user = {
     settings = {
-      port = types.opt types.port 8787;
-      mode = types.opt types.str "cache";
-      lossless = types.opt types.bool true;
-      logMessages = types.opt types.bool true;
+      port = yen.types.opt yen.types.port 8787;
+      mode = yen.types.opt yen.types.str "cache";
+      lossless = yen.types.opt yen.types.bool true;
+      logMessages = yen.types.opt yen.types.bool true;
     };
     claude-allow = [ "Bash(headroom *)" ];
     ports =

@@ -1,7 +1,6 @@
 # vim theme: a profile's `theme` colorscheme, with the plugin that ships it (keyed by the name's first word).
 {
   yen,
-  at,
   lib,
   ...
 }:
@@ -20,7 +19,7 @@ let
 in
 {
   yen.aspects.vim-theme = {
-    at = yen.kinds.vim.where { theme = at.exists; };
+    at = yen.kinds.vim.where { theme = yen.at.exists; };
     nvf =
       { vim, pkgs, ... }:
       let

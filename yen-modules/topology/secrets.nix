@@ -2,8 +2,6 @@
 # Instantiate fleet secrets and wire `yen.kits.sops-secrets` in your fleet's `modules/`.
 {
   yen,
-  types,
-  reduce,
   lib,
   inputs,
   ...
@@ -13,7 +11,7 @@
   yen.secretFormat.binary = { };
 
   yen.kinds.root.spawns.secret = _: yen.secret;
-  yen.kinds.root.sinks.sops.reduce = reduce.merge;
+  yen.kinds.root.sinks.sops.reduce = yen.reduce.merge;
 
   yen.aspects.secret-data = {
     at = yen.kinds.secret;
@@ -33,21 +31,21 @@
   };
 
   yen.kinds.secret.fields = {
-    sopsKey = types.str;
-    format = types.maybe yen.kinds.secretFormat;
-    sopsFile = types.maybe types.path;
-    sopsPath = types.maybe types.str;
-    deploy = types.opt types.bool true;
+    sopsKey = yen.types.str;
+    format = yen.types.maybe yen.kinds.secretFormat;
+    sopsFile = yen.types.maybe yen.types.path;
+    sopsPath = yen.types.maybe yen.types.str;
+    deploy = yen.types.opt yen.types.bool true;
   };
 
   yen.kinds.user.sinks.secrets = {
-    reduce = reduce.flat;
-    of = types.listOf yen.kinds.secret;
+    reduce = yen.reduce.flat;
+    of = yen.types.listOf yen.kinds.secret;
   };
 
   yen.kinds.host.sinks.secrets = {
-    reduce = reduce.flat;
-    of = types.listOf yen.kinds.secret;
+    reduce = yen.reduce.flat;
+    of = yen.types.listOf yen.kinds.secret;
     into.nixos =
       { secrets, sops, ... }:
       lib.optionalAttrs (secrets != [ ]) {

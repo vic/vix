@@ -1,9 +1,6 @@
 # envs: the env kind (a dev environment per system, and per user on a place that lists it).
 {
   yen,
-  at,
-  types,
-  reduce,
   lib,
   inputs,
   ...
@@ -13,7 +10,7 @@ let
   onSystem = system: _: { system = yen.system.${system.name}; };
 in
 {
-  yen.kinds.place.fields.envs = types.opt (types.listOf yen.kinds.env) [ ];
+  yen.kinds.place.fields.envs = yen.types.opt (yen.types.listOf yen.kinds.env) [ ];
   yen.kinds.system.spawns.env = s: lib.mapAttrs (_: onSystem s) yen.env;
   yen.kinds.user.spawns.env =
     s:
@@ -27,9 +24,9 @@ in
       (place s);
 
   yen.kinds.env = {
-    fields.system = types.maybe yen.kinds.system;
+    fields.system = yen.types.maybe yen.kinds.system;
     sinks.env-packages = {
-      reduce = reduce.list;
+      reduce = yen.reduce.list;
       into.homeManager =
         { env-packages, ... }:
         {
@@ -39,9 +36,9 @@ in
   };
 
   yen.aspects.devshell = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.env
-      (at.under yen.kinds.system)
+      (yen.at.under yen.kinds.system)
     ];
     flake-file.inputs.devshell = {
       url = "github:numtide/devshell";

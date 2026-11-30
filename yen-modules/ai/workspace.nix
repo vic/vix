@@ -5,19 +5,18 @@
 # or compose individual kits (`ai-claude`, `ai-antigravity`, `ai-headroom`, ...) directly.
 {
   yen,
-  types,
   ...
 }:
 {
   yen.kits.ai-workspace = {
     roles.user = {
       settings = {
-        headroomPort = types.opt types.port 8787;
-        gebedPort = types.opt types.port 7878;
-        lightjjPort = types.opt types.port 8765;
-        lightjjRepoRelPath = types.maybe types.str;
-        yenFleetPath = types.maybe types.str;
-        yenFlakeUri = types.maybe types.str;
+        headroomPort = yen.types.opt yen.types.port 8787;
+        gebedPort = yen.types.opt yen.types.port 7878;
+        lightjjPort = yen.types.opt yen.types.port 8765;
+        lightjjRepoRelPath = yen.types.maybe yen.types.str;
+        yenFleetPath = yen.types.maybe yen.types.str;
+        yenFlakeUri = yen.types.maybe yen.types.str;
       };
     };
 

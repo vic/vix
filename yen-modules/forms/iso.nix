@@ -1,5 +1,5 @@
 # installer-base: the iso image base (installer cd) plus live-session users, on iso hosts.
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.aspects.installer-base = {
     at = yen.aspects.installer;
@@ -21,9 +21,9 @@
   };
 
   yen.aspects.installer-user = {
-    at = at.all [
+    at = yen.at.all [
       yen.kinds.user
-      (at.under yen.aspects.installer-base)
+      (yen.at.under yen.aspects.installer-base)
     ];
     account.uid = 1000;
     os =

@@ -1,8 +1,6 @@
 # vim: editor profiles below each system, ref-typed `vimFeature` tags (zero string enums!).
 {
   yen,
-  types,
-  reduce,
   lib,
   inputs,
   ...
@@ -68,14 +66,14 @@ in
   yen.kinds.system.spawns.vim = _: yen.vim;
   yen.kinds.vim = {
     fields = {
-      features = types.opt (types.listOf yen.kinds.vimFeature) [ ];
-      theme = types.maybe types.str;
-      gui = types.opt types.bool false;
-      aliases = types.opt (types.listOf types.str) [ ];
-      headerFile = types.maybe types.path;
+      features = yen.types.opt (yen.types.listOf yen.kinds.vimFeature) [ ];
+      theme = yen.types.maybe yen.types.str;
+      gui = yen.types.opt yen.types.bool false;
+      aliases = yen.types.opt (yen.types.listOf yen.types.str) [ ];
+      headerFile = yen.types.maybe yen.types.path;
     };
     sinks.nvf = {
-      reduce = reduce.modules;
+      reduce = yen.reduce.modules;
       into.packages =
         {
           vim,

@@ -1,6 +1,6 @@
 # impermanence: features give system paths on the `persist` sink (inherited by host & guest via `linux`).
 {
-  reduce,
+  yen,
   lib,
   ...
 }:
@@ -10,7 +10,7 @@ let
 in
 {
   yen.kinds.linux.sinks.persist = {
-    reduce = reduce.list;
+    reduce = yen.reduce.list;
     allowOrphan = true;
     into.nixos =
       { scope, persist, ... }:

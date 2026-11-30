@@ -1,20 +1,18 @@
 # Workspaces: generic data kind for isolated virtiofs guest workspaces on a host.
 {
   yen,
-  at,
-  types,
   ...
 }:
 {
   yen.kinds.workspace.fields = {
-    repo = types.str;
+    repo = yen.types.str;
     on = yen.kinds.host;
-    users = types.opt (types.listOf yen.kinds.user) [ ];
+    users = yen.types.opt (yen.types.listOf yen.kinds.user) [ ];
   };
-  yen.kinds.guest.fields.workspace = types.maybe yen.kinds.workspace;
+  yen.kinds.guest.fields.workspace = yen.types.maybe yen.kinds.workspace;
 
   yen.aspects.workspace-share = {
-    at = yen.kinds.guest.where { workspace = at.exists; };
+    at = yen.kinds.guest.where { workspace = yen.at.exists; };
     nixos =
       { guest, ... }:
       {

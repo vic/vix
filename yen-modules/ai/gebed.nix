@@ -1,7 +1,6 @@
 # Native Yen kit `ai-gebed`: beads browser UI + MCP server + skill + systemd user service.
 {
   yen,
-  types,
   inputs,
   lib,
   ...
@@ -11,7 +10,7 @@ let
 in
 {
   yen.kits.ai-gebed.roles.user = {
-    settings.port = types.opt types.port 7878;
+    settings.port = yen.types.opt yen.types.port 7878;
     ports =
       { settings, ... }:
       [

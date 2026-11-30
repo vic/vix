@@ -1,7 +1,6 @@
 # exports: expose any user's home configuration as `homeModules.<name>` for external flakes.
 {
   yen,
-  reduce,
   ...
 }:
 {
@@ -10,7 +9,7 @@
     fields.user = yen.kinds.user;
     spawns.user = s: { ${s.user.name} = s.user; };
     sinks.homeManager = {
-      reduce = reduce.modules;
+      reduce = yen.reduce.modules;
       into.out =
         { export, homeManager, ... }:
         {

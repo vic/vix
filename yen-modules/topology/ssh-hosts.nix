@@ -2,12 +2,10 @@
 {
   lib,
   yen,
-  types,
-  reduce,
   ...
 }:
 let
-  fwd = types.is (
+  fwd = yen.types.is (
     v:
     lib.isInt (v.bind.port or null)
     && lib.isString (v.host.address or null)
@@ -29,25 +27,25 @@ let
 in
 {
   yen.kinds.root.spawns.ssh-host = _: yen.ssh-host;
-  yen.kinds.root.sinks.ssh-blocks.reduce = reduce.merge;
+  yen.kinds.root.sinks.ssh-blocks.reduce = yen.reduce.merge;
 
   yen.kinds.ssh-host.fields = {
-    host = types.maybe types.str;
-    hostname = types.maybe types.str;
-    user = types.maybe types.str;
-    proxyJump = types.maybe types.str;
-    forwardAgent = types.maybe types.bool;
-    controlPersist = types.maybe types.str;
-    serverAliveInterval = types.maybe types.int;
-    serverAliveCountMax = types.maybe types.int;
-    extraOptions = types.opt (types.attrsOf types.str) { };
-    setEnv = types.opt (types.attrsOf types.str) { };
-    localForwards = types.opt (types.listOf fwd) [ ];
-    remoteForwards = types.opt (types.listOf fwd) [ ];
-    forwardsServedBy = types.maybe yen.kinds.home;
+    host = yen.types.maybe yen.types.str;
+    hostname = yen.types.maybe yen.types.str;
+    user = yen.types.maybe yen.types.str;
+    proxyJump = yen.types.maybe yen.types.str;
+    forwardAgent = yen.types.maybe yen.types.bool;
+    controlPersist = yen.types.maybe yen.types.str;
+    serverAliveInterval = yen.types.maybe yen.types.int;
+    serverAliveCountMax = yen.types.maybe yen.types.int;
+    extraOptions = yen.types.opt (yen.types.attrsOf yen.types.str) { };
+    setEnv = yen.types.opt (yen.types.attrsOf yen.types.str) { };
+    localForwards = yen.types.opt (yen.types.listOf fwd) [ ];
+    remoteForwards = yen.types.opt (yen.types.listOf fwd) [ ];
+    forwardsServedBy = yen.types.maybe yen.kinds.home;
   };
 
-  # A proxyJump cycle never connects: caught via `yen.lib.graphs.cycles` at eval time!
+  # A proxyJump cycle never connects: caught via `yen.graphs.cycles` at eval time!
   yen.aspects.ssh-jumps = {
     at = yen.root;
     cycle =
@@ -55,7 +53,7 @@ in
       {
         tree = [ hostsTree ];
         errors = map (c: "ssh: proxyJump cycle ${lib.concatStringsSep " -> " c}") (
-          yen.lib.graphs.cycles (jumpsOf (tree.select hostsTree))
+          yen.graphs.cycles (jumpsOf (tree.select hostsTree))
         );
       };
   };

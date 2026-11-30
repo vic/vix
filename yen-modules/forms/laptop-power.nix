@@ -1,5 +1,5 @@
 # power: scx_lavd follows the power profile on laptops; thermald on intel laptops.
-{ yen, at, ... }:
+{ yen, ... }:
 {
   yen.aspects.laptop-power = {
     at = yen.aspects.laptop;
@@ -11,7 +11,7 @@
   };
 
   yen.aspects.laptop-thermald = {
-    at = at.all [
+    at = yen.at.all [
       yen.aspects.laptop
       (yen.kinds.host.where { cpu = yen.cpu.intel; })
     ];

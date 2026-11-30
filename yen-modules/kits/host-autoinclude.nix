@@ -1,6 +1,6 @@
 # Native Yen kit `host-autoinclude`: auto-imports `<hostsDir>/<host>/_nixos/{hardware-configuration,disko}.nix`.
 {
-  types,
+  yen,
   lib,
   inputs,
   ...
@@ -10,7 +10,7 @@ let
 in
 {
   yen.kits.host-autoinclude.roles.host = {
-    settings.hostsDir = types.path;
+    settings.hostsDir = yen.types.path;
     flake-file.inputs.disko = {
       url = "github:nix-community/disko";
       flake = false;

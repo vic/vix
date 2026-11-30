@@ -2,15 +2,14 @@
 # (deriving YEN_FLEET/YEN_FLAKE from `settings` or falling back to `place.checkout`).
 {
   yen,
-  types,
   inputs,
   ...
 }:
 {
   yen.kits.ai-mcp-yen.roles.user = {
     settings = {
-      fleetPath = types.maybe types.str;
-      flakeUri = types.maybe types.str;
+      fleetPath = yen.types.maybe yen.types.str;
+      flakeUri = yen.types.maybe yen.types.str;
     };
     ai-mcp =
       {
