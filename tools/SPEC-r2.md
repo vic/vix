@@ -3,7 +3,7 @@
 Workspace: given in the brief (jj workspace of ~/hk/vix). Work ONLY there. NEVER run jj or git.
 
 ## P
-Agents get the r1 Rust hot path (guard 4.8 ms vs 33, ledger 6.7 vs 25, statusline 28 vs 110) and the harness enforces LOCAL REPO LAW (modules/vic/ai/vic/skills/workspace/SKILL.md) so agents cannot forget it.
+Agents get the r1 Rust hot path (guard 4.8 ms vs 33, ledger 6.7 vs 25, statusline 28 vs 110) and the harness enforces LOCAL REPO LAW (github:vic/skills skills/core/workspace/SKILL.md) so agents cannot forget it.
 
 ## I
 1. package: new `modules/packages/vic-tools.nix`, same aspect shape as modules/packages/vic-edge.nix (`at = yen.kinds.system; packages = { system, ... }: ...`). `vic-tools = pkgs.rustPlatform.buildRustPackage { pname = "vic-tools"; src = ../../tools; cargoLock.lockFile = ../../tools/Cargo.lock; ... }`. Result has `bin/vic`. Run the crate tests in checkPhase (default) — they are < 1 s.

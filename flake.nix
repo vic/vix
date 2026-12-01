@@ -229,6 +229,13 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    skills = {
+      url = "github:vic/skills";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        yen.follows = "yen";
+      };
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

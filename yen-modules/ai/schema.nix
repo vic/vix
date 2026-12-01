@@ -21,6 +21,15 @@ let
 
   skillRepo = src: if b.pathExists "${src}/skills" then skillDirs "${src}/skills" else { };
 
+  # A repo whose `skills/` holds packs (`skills/<pack>/<skill>/SKILL.md`), e.g. github:vic/skills.
+  skillPacks =
+    src:
+    lib.mergeAttrsList (
+      lib.mapAttrsToList (
+        pack: kind: lib.optionalAttrs (kind == "directory") (skillDirs "${src}/skills/${pack}")
+      ) (b.readDir "${src}/skills")
+    );
+
   evalAiMcp =
     ctx: entries: lib.mergeAttrsList (map (e: if lib.isFunction e then e ctx else e) entries);
 in
@@ -29,6 +38,7 @@ in
     inherit
       skillDirs
       skillRepo
+      skillPacks
       evalAiMcp
       ;
   };

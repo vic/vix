@@ -6,12 +6,19 @@
   ...
 }:
 let
-  inherit (yen.helpers) skillDirs skillRepo;
+  inherit (yen.helpers) skillDirs skillRepo skillPacks;
 in
 {
   yen.aspects.ai-skills-core = {
+    flake-file.inputs.skills = {
+      url = "github:vic/skills";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        yen.follows = "yen";
+      };
+    };
     claude-allow = [ "Bash(~/.claude/skills/*)" ];
-    ai-skills = skillDirs ./skills;
+    ai-skills = skillPacks inputs.skills;
     homeManager =
       { pkgs, ... }:
       {
