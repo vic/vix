@@ -41,8 +41,18 @@ let
       (if lib.isDerivation agent || lib.isPath agent then b.readFile "${agent}" else agent);
 in
 {
+  # The IDE and the hub are gui apps: only graphical users get them (the no-gui check holds headless homes to this).
+  yen.aspects.ai-antigravity-gui = {
+    at = yen.aspects.user-gui;
+    homeManager =
+      { pkgs, ... }:
+      {
+        home.packages = [ (yen.helpers.perSystem pkgs inputs.llm-agents).packages.antigravity-hub ];
+        programs.antigravity.enable = true;
+      };
+  };
+
   yen.kits.ai-antigravity.roles.user = {
-    settings.enableIde = yen.types.opt yen.types.bool true;
     unfree = [
       "antigravity-cli"
       "antigravity-ide"
@@ -52,7 +62,6 @@ in
       {
         config,
         pkgs,
-        settings,
         ai-mcp ? [ ],
         ai-skills ? { },
         ai-agents ? { },
@@ -81,12 +90,7 @@ in
         ) ai-memory;
       in
       {
-        home.packages = [
-          llm.antigravity-cli
-          llm.antigravity-hub
-        ];
-
-        programs.antigravity.enable = settings.enableIde;
+        home.packages = [ llm.antigravity-cli ];
 
         programs.antigravity-cli = {
           enable = true;
