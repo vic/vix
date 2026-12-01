@@ -325,7 +325,6 @@
   "chat.emptyState.history.enabled": true,
   "semanticdiff.defaultDiffViewer": true,
   "semanticdiff.closeOriginalTab": true,
-  "workbench.preferredLightColorTheme": "Dark 2026",
   "workbench.colorTheme": "365 10-October Dark",
   "workbench.secondarySideBar.defaultVisibility": "hidden",
   "typescript.suggest.completeFunctionCalls": true,
