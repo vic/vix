@@ -90,7 +90,7 @@ in
   };
 
   yen.aspects.ai-mcp-quipu = {
-    flake-file.inputs.quipu.url = "github:vic/quipu/nix-flake";
+    flake-file.inputs.quipu.url = "github:intigraph/quipu";
     claude-allow = kb.tools;
     git-ignores = [ ".quipu" ];
     ai-skills = yen.helpers.skillRepo inputs.quipu;
