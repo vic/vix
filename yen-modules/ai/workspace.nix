@@ -80,6 +80,9 @@
       yen.aspects.ai-skills-yen
       yen.aspects.ai-ircc
       yen.aspects.ai-tuios
+      yen.aspects.ai-pi
+      yen.aspects.ai-opencode
+      yen.aspects.ai-fx
     ];
   };
 }

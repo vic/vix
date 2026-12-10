@@ -41,21 +41,20 @@ let
       (if lib.isDerivation agent || lib.isPath agent then b.readFile "${agent}" else agent);
 in
 {
-  # The IDE and the hub are gui apps: only graphical users get them (the no-gui check holds headless homes to this).
+  # The hub is a gui app: only graphical users get it (the no-gui check holds headless homes to this).
+  # Antigravity comes only from llm-agents; the nixpkgs IDE (programs.antigravity) is older, so it is not installed.
   yen.aspects.ai-antigravity-gui = {
     at = yen.aspects.user-gui;
     homeManager =
       { pkgs, ... }:
       {
         home.packages = [ (yen.helpers.perSystem pkgs inputs.llm-agents).packages.antigravity-hub ];
-        programs.antigravity.enable = true;
       };
   };
 
   yen.kits.ai-antigravity.roles.user = {
     unfree = [
       "antigravity-cli"
-      "antigravity-ide"
       "antigravity-hub"
     ];
     homeManager =
