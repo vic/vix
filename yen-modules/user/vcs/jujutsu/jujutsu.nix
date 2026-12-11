@@ -7,7 +7,7 @@ let
       inherit name;
       text = ''
         ssh-add -l || ssh-add
-        ${pkgs.lib.getExe tui} "$@"
+        ${tui}/bin/${name} "$@"
       '';
     };
 in

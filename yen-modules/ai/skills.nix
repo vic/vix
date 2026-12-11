@@ -29,33 +29,6 @@ in
       };
   };
 
-  yen.aspects.ai-skills-gstack = {
-    flake-file.inputs = {
-      gstack = {
-        url = "github:garrytan/gstack";
-        flake = false;
-      };
-      one-skill-to-rule-them-all = {
-        url = "github:rebelytics/one-skill-to-rule-them-all";
-        flake = false;
-      };
-    };
-    git-ignores = [ ".gstack/" ];
-    claude-allow = [
-      "Bash(bun run *)"
-      "Bash(bun *)"
-    ];
-    ai-skills = (skillDirs inputs.gstack) // {
-      gstack = "${inputs.gstack}";
-      task-observer = "${inputs.one-skill-to-rule-them-all}";
-    };
-    homeManager =
-      { pkgs, ... }:
-      {
-        home.packages = [ pkgs.bun ];
-      };
-  };
-
   yen.aspects.ai-skills-egm = {
     flake-file.inputs.egm = {
       url = "github:google/elephant-goldfish-model";

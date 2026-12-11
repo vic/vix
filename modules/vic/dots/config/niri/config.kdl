@@ -235,7 +235,7 @@ layout {
 // See the binds section below for more spawn examples.
 // This line starts waybar, a commonly used bar for Wayland compositors.
 spawn-at-startup "noctalia"
-spawn-at-startup "ghostty"
+spawn-at-startup "rio"
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 hotkey-overlay {
@@ -318,8 +318,8 @@ binds {
         show-hotkey-overlay
     }
     // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Mod+T hotkey-overlay-title="Open a Terminal: ghostty" {
-        spawn "ghostty"
+    Mod+T hotkey-overlay-title="Open a Terminal: rio" {
+        spawn "rio"
     }
     Mod+A hotkey-overlay-title="Run an Application: launcher" {
         spawn-sh "noctalia msg panel-toggle launcher"

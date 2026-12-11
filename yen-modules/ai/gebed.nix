@@ -23,7 +23,7 @@ in
       url = "github:vic/gebed";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ai-skills.gebed-pm = "${inputs.gebed}/internal/skill/gebed-pm";
+    ai-skills.gebed-pm = "${inputs.gebed}/skills/gebed-pm";
     ai-mcp =
       { pkgs, ... }:
       {

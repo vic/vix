@@ -44,6 +44,11 @@
           type = "command";
           command = "bash \"${config.home.homeDirectory}/.claude/hooks/learn-loop.sh\" ${mode}";
         };
+        # project-memory skill: injects <proj>/vic/memory/MEMORY.md in Claude Code and Antigravity.
+        memInject = mode: {
+          type = "command";
+          command = "PATH=${pkgs.jq}/bin:$PATH ${inputs.skills}/skills/core/project-memory/scripts/mem-inject.sh ${mode}";
+        };
       in
       {
         home.packages = [ vicTools ];
@@ -61,7 +66,17 @@
               "bash-guard.sh" = "guard";
               "cmd-ledger.sh" = "ledger";
               "boot.sh" = "boot";
+            }
+          # Antigravity reads user hooks from ~/.gemini/config/hooks.json. It has no compaction
+          # event, so PreInvocation injects again after each compaction checkpoint.
+          // {
+            ".gemini/config/hooks.json".text = builtins.toJSON {
+              project-memory = {
+                SessionStart = [ (memInject "agy-start") ];
+                PreInvocation = [ (memInject "agy-invoke") ];
+              };
             };
+          };
         programs.claude-code = {
           hooksDir = ./hooks;
           settings.hooks = {
@@ -70,6 +85,8 @@
                 hooks = [
                   (vicHook "hook boot")
                   (learnLoop "start")
+                  # no matcher: also runs after compaction (source "compact")
+                  (memInject "claude")
                 ];
               }
               # re-inject the HANDOFF pointer after compaction

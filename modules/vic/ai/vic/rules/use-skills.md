@@ -10,6 +10,10 @@ first action, and again when the task changes.
   re-derive anything, and a verified result is saved after.
 - `pie`: before any design, spec, dispatch brief, agent split or restructure. Purpose
   first, then interactions, then elements.
+- `token-cache`: before spawning parallel workers, handing off context to a fresh agent
+  (Gemini or Claude), compacting, or diagnosing high token burn / cache misses. Freeze
+  `PREFIX.md` per wave, compile pointer-indexed `CAPSULE.md` handoffs instead of pasting
+  files/logs, spawn fresh contexts (not `/btw` forks), and audit `CHR` with `cache-audit.sh`.
 
 ircc has no skill of its own. Use the `ircc_*` tools as `vic-stack` describes: ask the
 session that owns a project before you re-derive its facts.

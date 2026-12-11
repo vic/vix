@@ -96,11 +96,9 @@ in
       llm-agents = {
         url = "github:numtide/llm-agents.nix";
         inputs = {
-          bun2nix.follows = "bun2nix";
           flake-parts.follows = "flake-parts";
           nixpkgs.follows = "nixpkgs";
           systems.follows = "systems";
-          treefmt-nix.follows = "treefmt-nix";
         };
       };
       bun2nix = {
@@ -109,7 +107,6 @@ in
           flake-parts.follows = "flake-parts";
           nixpkgs.follows = "nixpkgs";
           systems.follows = "nix-systems";
-          treefmt-nix.follows = "treefmt-nix";
         };
       };
       nix-systems.url = "github:nix-systems/default";

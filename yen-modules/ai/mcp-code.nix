@@ -9,6 +9,9 @@
 }:
 let
   kb = import ./_quipu.nix;
+  # quipu >= 0.19 holds a single-writer lock on its store, so one server owns it and every
+  # session talks MCP over HTTP to that server (web UI at the same address).
+  quipuBind = "127.0.0.1:8088";
 
   hookOf = command: [
     {
@@ -94,22 +97,30 @@ in
     claude-allow = kb.tools;
     git-ignores = [ ".quipu" ];
     ai-skills = yen.helpers.skillRepo inputs.quipu;
-    ai-mcp =
+    ai-mcp = _: {
+      quipu = {
+        type = "http";
+        url = "http://${quipuBind}/mcp";
+      };
+    };
+    # The one writer of the store; sessions connect to it instead of spawning their own.
+    homeLinux =
       { config, pkgs, ... }:
       let
         quipu = inputs.quipu.packages.${pkgs.stdenv.hostPlatform.system}.default;
         quipuDir = "${config.xdg.dataHome}/quipu";
       in
       {
-        quipu = {
-          type = "stdio";
-          command = lib.getExe quipu;
-          args = [
-            "mcp"
-            "--db"
-            "${quipuDir}/quipu.db"
-          ];
-          env.QUIPU_SIGNING_KEY = "${quipuDir}/verifier.pk8";
+        systemd.user.services.quipu-server = {
+          Unit.Description = "Quipu knowledge graph server (MCP + REST + web UI)";
+          Service = {
+            ExecStart = "${lib.getExe' quipu "quipu-server"} --db ${quipuDir}/quipu.db --bind ${quipuBind}";
+            Environment = [ "QUIPU_SIGNING_KEY=${quipuDir}/verifier.pk8" ];
+            WorkingDirectory = quipuDir;
+            Restart = "on-failure";
+            RestartSec = 5;
+          };
+          Install.WantedBy = [ "default.target" ];
         };
       };
     homeManager =
@@ -119,6 +130,12 @@ in
       in
       {
         home.packages = [ quipu ];
+        # quipu >= 0.19 has no default namespace and refuses writes without one. The store's
+        # existing IRIs use the old default; never change this on an existing store.
+        xdg.configFile."bobbin/config.toml".text = ''
+          [quipu]
+          base_ns = "http://aegis.gastown.local/ontology/"
+        '';
         programs.claude-code.settings.hooks = {
           SessionStart = hookOf "${pkgs.writeShellScript "quipu-session-reminder" ''
             cat <<'EOF'

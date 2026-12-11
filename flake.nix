@@ -122,10 +122,6 @@
       url = "github:hackrdotsh/gojo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    gstack = {
-      url = "github:garrytan/gstack";
-      flake = false;
-    };
     helium = {
       url = "github:vikingnope/helium-browser-nix-flake";
       inputs = {
@@ -162,11 +158,9 @@
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs = {
-        bun2nix.follows = "bun2nix";
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
     majjit = {
@@ -212,10 +206,6 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
-    one-skill-to-rule-them-all = {
-      url = "github:rebelytics/one-skill-to-rule-them-all";
-      flake = false;
-    };
     opencc = {
       url = "github:vic/opencc";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -224,7 +214,20 @@
       url = "github:dietrichgebert/ponytail";
       flake = false;
     };
-    quipu.url = "github:vic/quipu/nix-flake";
+    quipu.url = "github:intigraph/quipu";
+    romacs = {
+      url = "github:romacs-org/romacs";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+        rust-overlay.follows = "rust-overlay";
+      };
+    };
+    rscode = {
+      url = "github:rokartur/rscode";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";

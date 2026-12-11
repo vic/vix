@@ -29,7 +29,6 @@
         yen.aspects.ai-tools-beads
         yen.aspects.ai-plugins-standard
         yen.aspects.ai-skills-core
-        yen.aspects.ai-skills-gstack
         yen.aspects.ai-skills-egm
         yen.aspects.ai-skills-yen
         yen.aspects.ai-ircc

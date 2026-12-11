@@ -84,6 +84,9 @@ in
             text = ruleText;
           }
         ) ai-rules;
+        configSkillFiles = lib.mapAttrs' (
+          name: src: lib.nameValuePair ".gemini/config/skills/${name}" { source = src; }
+        ) ai-skills;
         memoryFiles = lib.mapAttrs' (
           name: src: lib.nameValuePair ".gemini/${name}" { source = src; }
         ) ai-memory;
@@ -105,6 +108,7 @@ in
         home.file =
           agentFiles
           // ruleFiles
+          // configSkillFiles
           // memoryFiles
           // {
             ".gemini/skills".source =

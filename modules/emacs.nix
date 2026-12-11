@@ -29,10 +29,10 @@ in
     bootstrap = ''
       set -e
       if test -f "$HOME"/.config/emacs/.local/etc/@/init*.el; then
-        doom_rev="$(rg "put 'doom-version 'ref '\"(\w+)\"" \
+        doom_rev="$(rg "put 'doom 'revision '\"(\w+)\"" \
           "$HOME"/.config/emacs/.local/etc/@/init*.el -or '$1' || true)"
       fi
-      if test "''${doom_rev:-}" = "${doomRev}"; then
+      if test "''${doom_rev:-}" = "${doomRev}" -a -d "$HOME/.config/emacs/sources/doom+/modules"; then
         echo "DOOM Emacs already at revision ${doomRev}"
         exit 0
       fi
@@ -45,6 +45,8 @@ in
         cd "$HOME/.config/emacs"
         git fetch --depth 1 origin "${doomRev}"
         git reset --hard "${doomRev}"
+        # Doom keeps its modules in the sources/doom+ submodule; `install --no-install` skips it.
+        git submodule update -f --init --recursive --depth 1
         bin/doom install --no-config --no-env --no-install --aot
         echo "DOOM Emacs updated to revision ${doomRev}"
         bin/doom sync -e --force
