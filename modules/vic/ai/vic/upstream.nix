@@ -22,7 +22,7 @@ let
 in
 {
   yen.aspects.ai-vic-upstream = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     flake-file.inputs = {
       deepwiki-skill = {
         url = "github:seflless/deepwiki";

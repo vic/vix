@@ -2,7 +2,6 @@
 {
   yen,
   inputs,
-  lib,
   ...
 }:
 let
@@ -13,7 +12,7 @@ in
     system = _: yen.system;
     host = _: yen.host;
     mac = _: yen.mac;
-    home = _: lib.filterAttrs (_: h: h.on == null) yen.home; # a home with `on` lives under its host
+    home = yen.kinds.home.where { on = yen.at.isNull; }; # a home with `on` lives under its host
   };
 
   yen.kinds.system.fields = {

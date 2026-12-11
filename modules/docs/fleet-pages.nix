@@ -4,24 +4,6 @@ let
   b = builtins;
   d = yen.helpers.vixDocs;
 
-  allHosts = {
-    instances = yen.kinds.host;
-  };
-  allMacs = {
-    instances = yen.kinds.mac;
-  };
-  allHomes = {
-    instances = yen.kinds.home;
-  };
-  allEnvs = {
-    instances = yen.kinds.env;
-  };
-  allVims = {
-    instances = yen.kinds.vim;
-  };
-  allSecrets = {
-    instances = yen.kinds.secret;
-  };
   sortNames = xs: b.sort (x: y: x.name < y.name) xs;
   optRef = r: if r == null then "—" else "`${r.name}`";
   refList = xs: if xs == [ ] then "—" else b.concatStringsSep ", " (map (x: "`${x.name}`") xs);
@@ -40,13 +22,8 @@ in
     cycle =
       { tree, ... }:
       (hosts: macs: homes: {
-        tree = [
-          allHosts
-          allMacs
-          allHomes
-        ];
         docBody = ''
-          Every row below is computed directly from `yen.host.*`, `yen.mac.*`, and `yen.home.*` via `tree.select`.
+          Every row below is computed directly from `yen.host.*`, `yen.mac.*`, and `yen.home.*` via `tree.instances`.
           Each host file only declares concrete facts — zero module imports and zero string tags.
 
           ## NixOS hosts (${toString (b.length hosts)})
@@ -88,7 +65,7 @@ in
 
           ## Standalone homes (${toString (b.length homes)})
 
-          Standalone homes set `wall = true` so OS sinks never leak upward onto a host.
+          Standalone homes use `yen.cycle.block` in `intercept` so OS sinks never leak upward onto a host.
 
           ${d.table [ "Home" "System" "Parent host" "Graphical" "Trusted" "Activate" ] (
             map (h: [
@@ -110,9 +87,9 @@ in
           Next, inspect all dev shells and Neovim profiles in [Dev Envs & Neovim Profiles](/fleet/envs-and-editors/).
         '';
       })
-        (sortNames (tree.select allHosts))
-        (sortNames (tree.select allMacs))
-        (sortNames (tree.select allHomes));
+        (sortNames (tree.instances yen.kinds.host))
+        (sortNames (tree.instances yen.kinds.mac))
+        (sortNames (tree.instances yen.kinds.home));
   };
 
   yen.docPage.envs-and-editors = {
@@ -127,10 +104,6 @@ in
     cycle =
       { tree, ... }:
       (envs: vims: {
-        tree = [
-          allEnvs
-          allVims
-        ];
         docBody = ''
           Vix defines dev environments (`yen.env.*`) and Neovim distributions (`yen.vim.*`) as first-class Yen kinds.
           Both spawn under `system` to become flake `devShells` and `packages`, and `env` also spawns under `user` whenever a host lists `envs = [ yen.env.rustenv ];`.
@@ -172,8 +145,8 @@ in
           Next, see how Vix models encrypted secrets and SSH graphs in [Secrets & SSH Topology](/fleet/secrets-and-ssh/).
         '';
       })
-        (sortNames (tree.select allEnvs))
-        (sortNames (tree.select allVims));
+        (sortNames (tree.instances yen.kinds.env))
+        (sortNames (tree.instances yen.kinds.vim));
   };
 
   yen.docPage.secrets-and-ssh = {
@@ -188,7 +161,6 @@ in
     cycle =
       { tree, ... }:
       (secrets: {
-        tree = [ allSecrets ];
         docBody = ''
           ## Secrets as typed data (`yen.secret.*`)
 
@@ -215,6 +187,6 @@ in
           Next, inspect every invariant, reactive guard, and CLI query in [Invariants & Live Queries](/verify/invariants-and-queries/).
         '';
       })
-        (sortNames (tree.select allSecrets));
+        (sortNames (tree.instances yen.kinds.secret));
   };
 }

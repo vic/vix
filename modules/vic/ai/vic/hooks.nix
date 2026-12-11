@@ -13,7 +13,7 @@
 }:
 {
   yen.aspects.ai-vic-hooks = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     # live link into the checkout: `vic-pm learn` appends land in the repo.
     dots.".claude/skills/vic-lessons" = "claude/skills/vic-lessons";
     ai-rules = {

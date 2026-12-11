@@ -5,7 +5,7 @@
   ...
 }:
 {
-  yen.aspects.vic-secrets = {
+  yen.aspects.vic.secrets = {
     flake-file.inputs.sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -77,8 +77,8 @@
 
   yen.aspects.sec-ops = {
     at = yen.at.all [
-      yen.aspects.vic-full
-      yen.aspects.vic-secrets
+      yen.aspects.vic.full
+      yen.aspects.vic.secrets
     ];
     homeManager =
       { out, pkgs, ... }:

@@ -3,16 +3,6 @@
 let
   b = builtins;
   d = yen.helpers.vixDocs;
-
-  allHosts = {
-    instances = yen.kinds.host;
-  };
-  allMacs = {
-    instances = yen.kinds.mac;
-  };
-  allHomes = {
-    instances = yen.kinds.home;
-  };
 in
 {
   yen.docPage.overview = {
@@ -28,11 +18,6 @@ in
     cycle =
       { tree, ... }:
       (nHosts: nMacs: nHomes: {
-        tree = [
-          allHosts
-          allMacs
-          allHomes
-        ];
         docBody = ''
           A growing NixOS repository usually tangles machine data, `specialArgs`, and Home Manager wiring together.
           Vix avoids that glue by splitting the fleet into small decoupled layers loaded directly by `inputs.yen.mkFlake`.
@@ -43,7 +28,7 @@ in
               sys["system (x86_64-linux, aarch64-linux, aarch64-darwin)"]
               host["host (${toString nHosts} NixOS machines)"]
               mac["mac (${toString nMacs} nix-darwin machines)"]
-              home["home (${toString nHomes} standalone homes, wall = true)"]
+              home["home (${toString nHomes} standalone homes, cycle.block)"]
               user["user (vic)"]
               guest["guest (MicroVM)"]
               env["env (6 devShells)"]
@@ -70,7 +55,7 @@ in
           - **`place`** declares `system`, `channel`, `trusted`, and `envs`.
           - **`machine`** extends `place` with `users`, `workstation`, `sharedPkgs`, `impermanence`, and the shared `os` sink.
           - **`linux`** extends `machine` with `nixos` and forwards `os` straight into `nixos`.
-          - **`host`** and **`guest`** extend `linux`. **`mac`** extends `machine`, and **`home`** extends `place` with `wall = true`.
+          - **`host`** and **`guest`** extend `linux`. **`mac`** extends `machine`, and **`home`** extends `place` with `intercept = [ (yen.cycle.block [ ... ]) ]`.
 
           ## Zero string tags anywhere
 
@@ -129,9 +114,9 @@ in
           Next, see how roles and tiers decouple features from machine names in [Roles & Feature Tiers](/architecture/roles-and-tiers/).
         '';
       })
-        (b.length (tree.select allHosts))
-        (b.length (tree.select allMacs))
-        (b.length (tree.select allHomes));
+        (b.length (tree.instances yen.kinds.host))
+        (b.length (tree.instances yen.kinds.mac))
+        (b.length (tree.instances yen.kinds.home));
   };
 
   yen.docPage.roles-and-tiers = {
@@ -157,23 +142,23 @@ in
         [ "Tier aspect" "Where it activates" "What attaches to it" ]
         [
           [
-            "`yen.aspects.vic-headless`"
+            "`yen.aspects.vic.headless`"
             "Every `vic` scope (hosts, Macs, WSL, ISO, standalone homes)"
             "Shell (`fish`, `direnv`, `carapace`), `git`, `jj`, core CLI tools"
           ]
           [
-            "`yen.aspects.vic-full`"
-            "`vic-headless` outside ISO installers (`yen.at.not (yen.at.under yen.aspects.installer)`)"
+            "`yen.aspects.vic.full`"
+            "`vic.headless` outside ISO installers (`yen.at.not (yen.at.under yen.aspects.installer)`)"
             "Full dev toolchains, editors, AI helpers, and heavier packages"
           ]
           [
-            "`yen.aspects.vic-gui`"
-            "`vic-headless` under any `graphical` place (`yen.at.nearest yen.kinds.place`)"
+            "`yen.aspects.vic.gui`"
+            "`vic.headless` under any `graphical` place (`yen.at.nearest yen.kinds.place`)"
             "Browsers, Ghostty/iTerm2 terminals, GUI Neovim wrappers"
           ]
           [
-            "`yen.aspects.vic-secrets`"
-            "`vic-headless` under any `trusted` place"
+            "`yen.aspects.vic.secrets`"
+            "`vic.headless` under any `trusted` place"
             "SOPS-decrypted SSH keys, API keys, and persistent SSH agent config"
           ]
         ]
@@ -183,10 +168,10 @@ in
 
       ${d.sh ''
         nix eval --json .#yen.ask.aspectsOn --apply 'f: f { place = "frodo"; }'
-        nix eval --json .#yen.explain --apply 'f: f "vic-gui" "host:frodo/user:vic"'
+        nix eval --json .#yen.explain --apply 'f: f "vic.gui" "host:frodo/user:vic"'
       ''}
 
-      Next, explore Vix's kits, walled standalone homes, and reactive boundaries in [Kits, Walls & Reactive Boundaries](/architecture/kits-and-boundaries/).
+      Next, explore Vix's kits, isolated standalone homes, and reactive boundaries in [Kits, Boundaries & Reactivity](/architecture/kits-and-boundaries/).
     '';
   };
 
@@ -194,7 +179,7 @@ in
     title = "Kits, Walls & Reactive Boundaries";
     section = yen.docSection.architecture;
     order = 30;
-    summary = "Wire GitHub runners and facter reports with `yen.kits`, isolate standalone homes with `wall = true`, and route MicroVMs reactively.";
+    summary = "Wire GitHub runners and facter reports with `yen.kits`, isolate standalone homes with `yen.cycle.block`, and route MicroVMs reactively.";
   };
 
   yen.aspects.doc-arch-kits = {
@@ -209,16 +194,16 @@ in
 
       ${d.file ../../yen-modules/kits/facter.nix "yen-modules/kits/facter.nix"}
 
-      ## Walled standalone homes (`wall = true`)
+      ## Isolated standalone homes (`yen.cycle.block`)
 
       Standalone Home Manager profiles (`yen.home.nargun` nested under `yen.host.nargun`, and hostless `yen.home.bitstream`) reuse the exact same `modules/vic/` aspects as embedded NixOS homes.
-      `yen.kinds.home` sets `wall = true` with an explicit `passUp` list in `modules/platforms/home-manager.nix`.
-      OS-level sinks like `nixos` or `account` can never leak upward from a standalone home onto its host.
+      `yen.kinds.home` sets `intercept = [ (yen.cycle.block [ ... ]) ]` in `yen-modules/platforms/home-manager.nix`.
+      OS-level sinks like `nixos`, `os`, or `darwin` can never leak upward from a standalone home onto its host, while root sinks pass open-world.
 
       ## ${d.cyclejs} reactive networking for MicroVMs
 
-      When a `host` spawns `yen.kinds.guest` MicroVMs, `vm-host` in `modules/platforms/microvm.nix` runs a ${d.cyclejs} `cycle = { tree, ... }:` component.
-      It queries `tree.select guests` and generates one routed TAP network per guest automatically.
+      When a `host` spawns `yen.kinds.guest` MicroVMs, `vm-host` in `yen-modules/platforms/microvm.nix` runs a ${d.cyclejs} `cycle = { tree, ... }:` component.
+      It queries `tree.children yen.kinds.guest` and generates one routed TAP network per guest automatically.
       A Datalog invariant (`unique-guest-addr`) guarantees no two guests ever claim the same IP.
 
       ## Opt-in `sharedPkgs` leader/follower deduplication
@@ -226,10 +211,11 @@ in
       Any NixOS hosts with `sharedPkgs = true` in the same `(channel, system)` group elect a deterministic leader and share its evaluated `pkgs` via `readOnlyPkgs`.
       A reactive guard (`shared-pkgs-group`) refuses to build if a follower requests an unfree package its leader does not allow.
 
-      Inspect active kit member scopes directly from the CLI:
+      Inspect active kit role bindings directly from the CLI:
 
       ${d.sh ''
-        nix eval --json .#yen.scopes --apply 'xs: builtins.filter (s: s.kind == ["_member"]) xs'
+        nix eval --json .#yen.schema.assemblies
+        nix eval --json .#yen.active --apply 'a: a."ci-runner"'
       ''}
 
       Next, browse the live generated machine catalog in [Machines & Homes](/fleet/machines/).

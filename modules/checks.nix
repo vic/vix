@@ -10,7 +10,7 @@ let
       nargun =
         lib.optional (!hasPkg "ghostty" nargun.home.packages) "ghostty missing"
         ++ lib.optional (!hasPkg "gparted" nargun.home.packages) "gparted missing"
-        ++ lib.optional (nargun.home.sessionVariables.NH_FILE == null) "NH_FILE unset";
+        ++ lib.optional ((nargun.home.sessionVariables.NH_FILE or null) == null) "NH_FILE unset";
       darwin-iterm2 = lib.optional (!hasPkg "iterm2" varda.home.packages) "iterm2 missing";
     })
       (vicHome out.nixosConfigurations.nargun)

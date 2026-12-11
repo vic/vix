@@ -6,7 +6,6 @@
 }:
 let
   tap = g: "vm-${g.name}";
-  guests.children = yen.kinds.guest;
   hostNet = gs: {
     imports = [ inputs.microvm.nixosModules.host ];
     systemd.network.enable = true;
@@ -104,8 +103,7 @@ in
     cycle =
       { tree, ... }:
       {
-        tree = [ guests ];
-        nixos = hostNet (tree.select guests);
+        nixos = hostNet (tree.children yen.kinds.guest);
       };
   };
 }

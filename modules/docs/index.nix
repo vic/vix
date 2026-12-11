@@ -3,22 +3,6 @@
 let
   b = builtins;
   d = yen.helpers.vixDocs;
-
-  allHosts = {
-    instances = yen.kinds.host;
-  };
-  allMacs = {
-    instances = yen.kinds.mac;
-  };
-  allHomes = {
-    instances = yen.kinds.home;
-  };
-  allEnvs = {
-    instances = yen.kinds.env;
-  };
-  allVims = {
-    instances = yen.kinds.vim;
-  };
 in
 {
   yen.docPage.index = {
@@ -54,13 +38,6 @@ in
     cycle =
       { tree, ... }:
       (nHosts: nMacs: nHomes: nEnvs: nVims: {
-        tree = [
-          allHosts
-          allMacs
-          allHomes
-          allEnvs
-          allVims
-        ];
         docBody = ''
           ## About vix
 
@@ -77,8 +54,8 @@ in
               Hardware, desktop, and user features activate automatically without manual imports.
             </Feature>
 
-            <Feature icon="related" href="/architecture/kits-and-boundaries/" title='${d.cyclejsHtml} walls and kits'>
-              Kind inheritance shares `os` sinks across NixOS and macOS, while `wall = true` isolates standalone homes.
+            <Feature icon="related" href="/architecture/kits-and-boundaries/" title='${d.cyclejsHtml} boundaries and kits'>
+              Kind inheritance shares `os` sinks across NixOS and macOS, while `yen.cycle.block` isolates standalone homes.
               Native `yen.kits` wire GitHub runners and hardware reports without duplicating config.
             </Feature>
 
@@ -88,7 +65,7 @@ in
             </Feature>
 
             <Feature icon="law" href="/architecture/overview/" title="Self-documenting architecture">
-              Vix generates its own `README.md`, CI workflow matrix, and every page of this website directly from live `tree.select` queries.
+              Vix generates its own `README.md`, CI workflow matrix, and every page of this website directly from live `tree.instances` queries.
             </Feature>
 
           </Features>
@@ -125,10 +102,10 @@ in
           <Faq />
         '';
       })
-        (b.length (tree.select allHosts))
-        (b.length (tree.select allMacs))
-        (b.length (tree.select allHomes))
-        (b.length (tree.select allEnvs))
-        (b.length (tree.select allVims));
+        (b.length (tree.instances yen.kinds.host))
+        (b.length (tree.instances yen.kinds.mac))
+        (b.length (tree.instances yen.kinds.home))
+        (b.length (tree.instances yen.kinds.env))
+        (b.length (tree.instances yen.kinds.vim));
   };
 }

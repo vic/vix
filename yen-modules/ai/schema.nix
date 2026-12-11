@@ -30,8 +30,7 @@ let
       ) (b.readDir "${src}/skills")
     );
 
-  evalAiMcp =
-    ctx: entries: lib.mergeAttrsList (map (e: if lib.isFunction e then e ctx else e) entries);
+  evalAiMcp = ctx: entries: lib.mergeAttrsList (map (yen.reduce.evalWith ctx) entries);
 in
 {
   yen.helpers = {

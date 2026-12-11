@@ -5,10 +5,6 @@
   lib,
   ...
 }:
-let
-  isoHosts.scopes = yen.kinds.host.where { form = yen.form.iso; };
-  wslHosts.scopes = yen.kinds.host.where { form = yen.form.wsl; };
-in
 {
   yen.aspects.release-images = {
     at = yen.kinds.system;
@@ -20,22 +16,18 @@ in
         ...
       }:
       (onSys: {
-        tree = [
-          isoHosts
-          wslHosts
-        ];
         packages =
           lib.listToAttrs (
             map (h: {
               name = "${h.name}-iso";
               value = out.nixosConfigurations.${h.name}.config.system.build.isoImage;
-            }) (onSys (tree.select isoHosts))
+            }) (onSys (tree.scopes (yen.kinds.host.where { form = yen.form.iso; })))
           )
           // lib.listToAttrs (
             map (h: {
               name = "${h.name}-wsl";
               value = out.nixosConfigurations.${h.name}.config.system.build.tarballBuilder;
-            }) (onSys (tree.select wslHosts))
+            }) (onSys (tree.scopes (yen.kinds.host.where { form = yen.form.wsl; })))
           );
       })
         (lib.filter (h: yen.same h.system system.ref));

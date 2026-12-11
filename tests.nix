@@ -49,7 +49,7 @@ let
     { yen, ... }:
     {
       yen.aspects.clash = {
-        at = yen.aspects.vic-headless;
+        at = yen.aspects.vic.headless;
         ports = [
           {
             port = 8787;
@@ -116,6 +116,25 @@ let
     }
   );
 
+  autologinBad = with' (
+    { yen, ... }:
+    {
+      yen.host.tom.autologin = yen.user.vic;
+    }
+  );
+
+  homeBlockProbe = with' (
+    { yen, ... }:
+    {
+      yen.kinds.root.sinks.customProbe.reduce = yen.reduce.list;
+      yen.aspects.home-os-and-root-probe = {
+        at = yen.home.nargun;
+        os.environment.variables.LEAKED_FROM_HOME = "bad";
+        customProbe = "passed-open-world";
+      };
+    }
+  );
+
   # Standalone external-consumer test: load ONLY `./yen-modules` (ZERO `./modules/`!)
   # with brand-new users `alice` (full dev + ai-workspace) and `bob` (standalone Antigravity without Claude Code).
   standaloneExternal = yen.eval {
@@ -133,7 +152,7 @@ let
             shell = "fish";
             admin = true;
             githubUser = "alice";
-            use = [ yen.aspects.user-headless ];
+            use = [ yen.aspects.user.headless ];
           };
           yen.user.bob = {
             fullName = "Bob Example";
@@ -159,7 +178,7 @@ let
           yen.assemblies.alice-dev = yen.kits.dev-workspace {
             headless.at = yen.user.alice;
             full.at = yen.user.alice;
-            gui.at = yen.aspects.user-gui;
+            gui.at = yen.aspects.user.gui;
           };
           yen.assemblies.alice-ai = yen.kits.ai-workspace {
             user.at = yen.user.alice;
@@ -182,9 +201,6 @@ let
   bobHm = standaloneExternal.flake.nixosConfigurations.solo.config.home-manager.users.bob;
   frodoVicHm = out.nixosConfigurations.frodo.config.home-manager.users.vic;
 
-  memberIds = map (s: s.id) (lib.filter (s: lib.hasInfix "/_member:" s.id) r.scopes);
-  runnerMemberIds = lib.sort lib.lessThan (lib.filter (id: lib.hasInfix "/_member:ci-" id) memberIds);
-  facterMemberIds = lib.filter (id: lib.hasSuffix "/_member:hardware.default" id) memberIds;
   ciRunnerActive = lib.sort lib.lessThan (
     lib.filter (id: r.active.ci-runner.${id}) (lib.attrNames r.active.ci-runner)
   );
@@ -198,13 +214,20 @@ let
       lib.any (e: e.error == "poisoned varda" && e.from == "mac:varda") poisonedVarda.errors
       && poisonedVarda.flake ? invalid-flake-errors;
     labels = (r.labels.ai-vic-agents.trust or null) == 2;
-    unfree-on-frodo = r.ask.unfreeOn { place = frodoRef; } != [ ];
-    ports-of-frodo = lib.any (p: p.port == 8787 && p.what == "headroom") (
-      r.ask.portsOf { place = frodoRef; }
-    );
+    inventory-present = r ? inventory && !(r ? data) && r.inventory ? host;
+    unfree-on-frodo =
+      r.ask.unfreeOn { place = frodoRef; } != [ ]
+      && r.ask.unfreeOn { place = "frodo"; } == r.ask.unfreeOn { place = frodoRef; };
+    ports-of-frodo =
+      lib.any (p: p.port == 8787 && p.what == "headroom") (r.ask.portsOf { place = frodoRef; })
+      && r.ask.portsOf { place = "frodo"; } == r.ask.portsOf { place = frodoRef; };
+    aspects-on-frodo = r.ask.aspectsOn { place = "frodo"; } == r.ask.aspectsOn { place = frodoRef; };
     free-port-frodo =
       ((r.ask.freePort { place = frodoRef; }).port or null) == 8000
       && ((r.ask.freePort { place = "frodo"; }).port or null) == 8000;
+    query-typo-rejected =
+      (r.ask.freePort { place = "fordo"; }).ok == false
+      && lib.any (e: (e.code or "") == "unknown-instance") (r.ask.freePort { place = "fordo"; }).errors;
     fleet-summary-query =
       lib.length (r.ask.fleetSummary { }).hosts == 9 && lib.length (r.ask.fleetSummary { }).vims == 5;
     cli-features-of-nvim = (r.ask.featuresOf { vim = "nvim"; }).theme == "base24-rebecca";
@@ -218,23 +241,41 @@ let
     workstation-has-user-fires =
       !workstationNoUser.ok
       && lib.any (v: v.invariant == "workstation-has-user") workstationNoUser.check.violations;
+    autologin-requires-account =
+      !autologinBad.ok
+      && lib.any (
+        v:
+        v.invariant == "aspect:autologin"
+        && v.at == "host:tom"
+        && (v.message or "") == "autologin user must have an account on that host (`host.users`)"
+      ) autologinBad.check.violations;
+    home-blocks-os-allows-root =
+      homeBlockProbe.ok
+      && (homeBlockProbe.reduced.customProbe.root or [ ]) == [ "passed-open-world" ]
+      && !(
+        (homeBlockProbe.flake.nixosConfigurations.nargun.config.environment.variables or { })
+          ? LEAKED_FROM_HOME
+      );
     docs-site-assertions-pass =
       (out.docsSite.assertions."site.links-resolve" or false)
       && (out.docsSite.assertions."site.tupu-cycle-linked" or false)
       && (out.docsSite.assertions."site.all-hosts-documented" or false);
-    members =
-      runnerMemberIds == [
-        "host:bill/_member:ci-bill.runner"
-        "host:tom/_member:ci-tom.runner"
-        "mac:bert/_member:ci-bert.runner"
-      ]
-      && lib.length facterMemberIds == lib.length (lib.attrNames r.data.host);
+    no-member-scopes =
+      !(lib.any (s: s.kind == [ "_member" ] || lib.hasInfix "_member" s.id) r.scopes)
+      && !(lib.any (f: lib.elem "_member" f) r.facts)
+      && lib.length (lib.attrNames r.inventory.host) == 9;
     ci-runner-role =
       ciRunnerActive == [
         "host:bill"
         "host:tom"
         "mac:bert"
       ];
+    nested-aspects-active =
+      (r.active."vic.headless"."host:frodo/user:vic" or false)
+      && (r.active."vic.gui"."host:frodo/user:vic" or false)
+      && (r.active."vic.secrets"."host:frodo/user:vic" or false)
+      && (standaloneExternal.active."user.headless"."host:demo/user:alice" or false)
+      && (standaloneExternal.active."ai.pi"."host:demo/user:alice" or false);
     runner-claim-fires = lib.any (e: (e.code or "") == "key-conflict") runnerClaim.errors;
     shared-pkgs-follows =
       sharedPkgs.ok

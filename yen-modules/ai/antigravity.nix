@@ -44,7 +44,7 @@ in
   # The hub is a gui app: only graphical users get it (the no-gui check holds headless homes to this).
   # Antigravity comes only from llm-agents; the nixpkgs IDE (programs.antigravity) is older, so it is not installed.
   yen.aspects.ai-antigravity-gui = {
-    at = yen.aspects.user-gui;
+    at = yen.aspects.user.gui;
     homeManager =
       { pkgs, ... }:
       {

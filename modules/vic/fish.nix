@@ -2,7 +2,7 @@
 { yen, inputs, ... }:
 {
   yen.aspects.vic-fish = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     fish-functions = import ./shell/_fish/functions.nix { };
     homeManager = {
       programs.fish = {

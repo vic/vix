@@ -15,12 +15,12 @@ const items = [
 	},
 	{
 		q: 'How do standalone homes share modules with NixOS hosts without leaking OS settings?',
-		a: 'yen.kinds.home sets wall = true with an explicit passUp list. Home Manager modules run identically, while OS sinks never cross upward onto the host.',
+		a: 'yen.kinds.home uses yen.cycle.block in intercept to drop OS sinks while letting root sinks pass open-world. Home Manager modules run identically, while OS sinks never cross upward onto the host.',
 		href: '/architecture/kits-and-boundaries/',
 	},
 	{
 		q: 'How does this website stay in sync with Vix?',
-		a: 'modules/docs/ lives inside the Vix fleet itself and queries live host, mac, home, env, vim, and secret instances via Cycle.js tree.select. nix run .#write-docs writes every page.',
+		a: 'modules/docs/ lives inside the Vix fleet itself and queries live host, mac, home, env, vim, and secret instances via Cycle.js tree.instances. nix run .#write-docs writes every page.',
 		href: '/verify/recipes-and-ci/',
 	},
 ];

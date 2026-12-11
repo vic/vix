@@ -18,6 +18,26 @@
         yenFleetPath = yen.types.maybe yen.types.str;
         yenFlakeUri = yen.types.maybe yen.types.str;
       };
+      use = [
+        yen.aspects.ai-claude-allow
+        yen.aspects.ai-claude-scripts
+        yen.aspects.ai-claude-session-tools
+        yen.aspects.ai-mcp-codebase-memory
+        yen.aspects.ai-mcp-quipu
+        yen.aspects.ai-mcp-codegraph
+        yen.aspects.ai-tools-rtk
+        yen.aspects.ai-tools-beads
+        yen.aspects.ai-plugins-standard
+        yen.aspects.ai-skills-core
+        yen.aspects.ai-skills-gstack
+        yen.aspects.ai-skills-egm
+        yen.aspects.ai-skills-yen
+        yen.aspects.ai-ircc
+        yen.aspects.ai-tuios
+        yen.aspects.ai.pi
+        yen.aspects.ai.opencode
+        yen.aspects.ai.fx
+      ];
     };
 
     parts =
@@ -60,29 +80,5 @@
           };
         };
       };
-  };
-
-  yen.aspects.ai-workspace-capabilities = {
-    at = yen.kits.ai-workspace.roles.user;
-    use = [
-      yen.aspects.ai-claude-allow
-      yen.aspects.ai-claude-scripts
-      yen.aspects.ai-claude-session-tools
-      yen.aspects.ai-mcp-codebase-memory
-      yen.aspects.ai-mcp-quipu
-      yen.aspects.ai-mcp-codegraph
-      yen.aspects.ai-tools-rtk
-      yen.aspects.ai-tools-beads
-      yen.aspects.ai-plugins-standard
-      yen.aspects.ai-skills-core
-      yen.aspects.ai-skills-gstack
-      yen.aspects.ai-skills-egm
-      yen.aspects.ai-skills-yen
-      yen.aspects.ai-ircc
-      yen.aspects.ai-tuios
-      yen.aspects.ai-pi
-      yen.aspects.ai-opencode
-      yen.aspects.ai-fx
-    ];
   };
 }

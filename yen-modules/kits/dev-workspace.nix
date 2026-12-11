@@ -7,14 +7,7 @@
 }:
 {
   yen.kits.dev-workspace.roles = {
-    headless = { };
-    full = { };
-    gui = { };
-  };
-
-  yen.aspects.dev-workspace-headless = {
-    at = yen.kits.dev-workspace.roles.headless;
-    use = [
+    headless.use = [
       yen.aspects.user-nix-index
       yen.aspects.user-nix-registry
       yen.aspects.shell-carapace
@@ -28,21 +21,13 @@
       yen.aspects.sys-fonts
       yen.aspects.sys-hm-cli
     ];
-  };
-
-  yen.aspects.dev-workspace-full = {
-    at = yen.kits.dev-workspace.roles.full;
-    use = [
+    full.use = [
       yen.aspects.dev-tools
       yen.aspects.dev-gh-dash
       yen.aspects.dev-gitleaks
       yen.aspects.dev-nix-sweep
     ];
-  };
-
-  yen.aspects.dev-workspace-gui = {
-    at = yen.kits.dev-workspace.roles.gui;
-    use = [
+    gui.use = [
       yen.aspects.edit-emacs
       yen.aspects.edit-nvim-gui
       yen.aspects.sys-desktop-tools

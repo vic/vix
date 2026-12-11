@@ -2,7 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.vic-ssh = {
-    at = yen.aspects.vic-secrets;
+    at = yen.aspects.vic.secrets;
     use = [ yen.aspects.sys-ssh-client ];
     secrets = [
       yen.secret.ssh-id-ed25519

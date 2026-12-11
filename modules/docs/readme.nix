@@ -4,21 +4,6 @@ let
   b = builtins;
   d = yen.helpers.vixDocs;
 
-  allHosts = {
-    instances = yen.kinds.host;
-  };
-  allMacs = {
-    instances = yen.kinds.mac;
-  };
-  allHomes = {
-    instances = yen.kinds.home;
-  };
-  allEnvs = {
-    instances = yen.kinds.env;
-  };
-  allVims = {
-    instances = yen.kinds.vim;
-  };
   sortNames = xs: b.sort (x: y: x.name < y.name) xs;
 in
 {
@@ -35,13 +20,6 @@ in
     cycle =
       { tree, ... }:
       (hosts: macs: homes: envs: vims: {
-        tree = [
-          allHosts
-          allMacs
-          allHomes
-          allEnvs
-          allVims
-        ];
         docBody = ''
           # vix
 
@@ -136,8 +114,8 @@ in
                 "[`yen-modules/topology/machine.nix`](yen-modules/topology/machine.nix) (`place -> machine -> linux -> host/guest`, `yen.cpu.*`, `yen.desktop.*`)"
               ]
               [
-                "Walled standalone homes (`wall = true`)"
-                "[`yen-modules/platforms/home-manager.nix`](yen-modules/platforms/home-manager.nix) (`passUp` isolates OS sinks while sharing user capabilities)"
+                "Isolated standalone homes (`yen.cycle.block`)"
+                "[`yen-modules/platforms/home-manager.nix`](yen-modules/platforms/home-manager.nix) (`intercept` blocks OS sinks while sharing user capabilities open-world)"
               ]
               [
                 "Roles & tiers via Datalog selectors"
@@ -180,10 +158,10 @@ in
           See the full architecture tour, live machine catalog, and invariant reference on the [Vix website](https://vic.github.io/vix/) or explore [Yen](https://yen.oeiuwq.com/).
         '';
       })
-        (sortNames (tree.select allHosts))
-        (sortNames (tree.select allMacs))
-        (sortNames (tree.select allHomes))
-        (sortNames (tree.select allEnvs))
-        (sortNames (tree.select allVims));
+        (sortNames (tree.instances yen.kinds.host))
+        (sortNames (tree.instances yen.kinds.mac))
+        (sortNames (tree.instances yen.kinds.home))
+        (sortNames (tree.instances yen.kinds.env))
+        (sortNames (tree.instances yen.kinds.vim));
   };
 }

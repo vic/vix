@@ -25,7 +25,7 @@ in
           [
             "`gui-needs-graphical`"
             "Datalog invariant"
-            "GUI features (`vic-gui`) only land under a `graphical` machine or home"
+            "GUI features (`vic.gui`) only land under a `graphical` machine or home"
           ]
           [
             "`secrets-need-trusted`"
@@ -141,7 +141,7 @@ in
         { yen, ... }:
         {
           yen.aspects.my-tool = {
-            at = yen.aspects.vic-full;
+            at = yen.aspects.vic.full;
             homeManager = { pkgs, ... }: {
               home.packages = [ pkgs.gh pkgs.jq ];
             };

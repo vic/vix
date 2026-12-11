@@ -7,7 +7,6 @@
   ...
 }:
 let
-  dists.instances = yen.kinds.emacs;
   dotsOf =
     ds:
     lib.listToAttrs (
@@ -70,10 +69,10 @@ in
   yen.aspects.edit-emacs = {
     cycle =
       { tree, ... }:
-      {
-        tree = [ dists ];
-        dots = dotsOf (tree.select dists);
-        homeManager = homeOf (tree.select dists);
-      };
+      (ds: {
+        dots = dotsOf ds;
+        homeManager = homeOf ds;
+      })
+        (tree.instances yen.kinds.emacs);
   };
 }

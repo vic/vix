@@ -12,14 +12,17 @@ in
   yen.kinds.linux.sinks.persist = {
     reduce = yen.reduce.list;
     allowOrphan = true;
-    into.nixos =
-      { scope, persist, ... }:
-      lib.optionalAttrs scope.impermanence.enable {
-        environment.persistence."/nix/persist" = {
-          hideMounts = true;
-          directories = dirsOf persist;
-          files = filesOf persist;
+    into.nixos = {
+      at = yen.kinds.linux.where { impermanence.enable = true; };
+      emit =
+        { persist, ... }:
+        {
+          environment.persistence."/nix/persist" = {
+            hideMounts = true;
+            directories = dirsOf persist;
+            files = filesOf persist;
+          };
         };
-      };
+    };
   };
 }

@@ -2,7 +2,7 @@
 { yen, ... }:
 {
   yen.aspects.vic-vcs = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     git-ignores = [ "/vic" ];
     homeManager.programs.jujutsu.settings."--scope" = [
       {

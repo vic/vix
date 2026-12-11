@@ -1,4 +1,4 @@
-# home-manager: walled standalone `home` kind (`wall = true` replaces 8-sink string walls!),
+# home-manager: isolated standalone `home` kind (`yen.cycle.block` blocks OS sinks while letting root sinks pass open-world),
 # `homeManager` + `homeLinux`/`homeDarwin` sinks, and pure-Datalog `yen.at.nearest` platform selectors.
 {
   yen,
@@ -11,13 +11,21 @@ in
 {
   yen.kinds.home = {
     extends = yen.kinds.place;
-    wall = true;
-    passUp = [
-      yen.kinds.root.sinks.out
-      yen.kinds.root.sinks.checks
-      yen.kinds.root.sinks.flake-file
-      yen.kinds.root.sinks.ci-jobs
-      yen.kinds.root.sinks.served
+    intercept = [
+      (yen.cycle.block [
+        yen.kinds.machine.sinks.os
+        yen.kinds.linux.sinks.nixos
+        yen.kinds.mac.sinks.darwin
+        yen.kinds.linux.sinks.persist
+        yen.kinds.machine.sinks.caches
+        yen.kinds.machine.sinks.nix-features
+        yen.kinds.machine.sinks.ports
+        yen.kinds.machine.sinks.unfree
+        yen.kinds.host.sinks.primary-user
+        yen.kinds.mac.sinks.primary-user
+        yen.kinds.mac.sinks.login-shells
+        yen.kinds.host.sinks.secrets
+      ])
     ];
     fields = {
       user = yen.kinds.user;

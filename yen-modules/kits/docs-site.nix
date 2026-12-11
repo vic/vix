@@ -78,10 +78,6 @@ let
 
   sortBy = key: xs: b.sort (x: y: key x < key y) xs;
 
-  allSections.instances = yen.kinds.docSection;
-  allPages.instances = yen.kinds.docPage;
-  allHosts.instances = yen.kinds.host;
-
   linksIn =
     text:
     b.concatMap (
@@ -332,8 +328,8 @@ in
     cycle =
       { tree, docSidebar, ... }:
       {
-        tree = [ allSections ];
-        docSiteFiles."docs/src/sidebar.json" = renderSidebar (tree.select allSections) docSidebar;
+        docSiteFiles."docs/src/sidebar.json" =
+          renderSidebar (tree.instances yen.kinds.docSection) docSidebar;
       };
   };
 
@@ -354,10 +350,6 @@ in
       (
         pages: hosts:
         (machinesMdx: {
-          tree = [
-            allPages
-            allHosts
-          ];
           docAssertions = {
             "site.links-resolve" = brokenLinks pages docSiteFiles == [ ];
             "site.tupu-cycle-linked" = unlinkedBrandFiles docSiteFiles == [ ];
@@ -378,14 +370,15 @@ in
         })
           (docSiteFiles."docs/src/content/docs/${settings.machinesRoute}.mdx" or "")
       )
-        (tree.select allPages)
-        (tree.select allHosts);
+        (tree.instances yen.kinds.docPage)
+        (tree.instances yen.kinds.host);
   };
 
   yen.invariants.every-doc-page-has-summary =
     { P }:
     {
       bad = P;
+      message = "every docPage must have a non-empty summary";
       pos = [
         (yen.facts.kind yen.kinds.docPage P)
         (yen.facts.docPage.summary P "")

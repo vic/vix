@@ -13,7 +13,7 @@ let
 in
 {
   yen.aspects.ai-vic-tools = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     flake-file.inputs = {
       notebooklm-pack = {
         url = "github:meta-introspector/notebooklm-pack";

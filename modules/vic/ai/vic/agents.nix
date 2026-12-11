@@ -13,7 +13,7 @@ let
 in
 {
   yen.aspects.ai-vic-agents = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     ai-agents = byName ./agents (
       file: _: lib.nameValuePair (lib.removeSuffix ".md" file) (withQuipu ./agents/${file})
     );

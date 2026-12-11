@@ -16,7 +16,7 @@ in
 {
   yen.kinds.machine.sinks.ports = sink;
   yen.kinds.user.sinks.ports = sink // {
-    into.served = { ports, ... }: lib.concatMap (e: e.value) ports;
+    into.served = { ports, ... }: { entries = lib.concatMap (e: e.value) ports; };
   };
   yen.kinds.root.sinks.served = {
     reduce = yen.reduce.elements;

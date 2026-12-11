@@ -58,7 +58,7 @@ const glyphs: Record<string, GlyphName> = {
 &#125;;</code></pre>
 				<div class="reply">
 					<pre><code><span class="prompt">$</span> sudo nixos-rebuild switch --flake .#frodo
-<span class="ok">ok</span>  cpu derived from facter · niri + xfce + laptop power + vic-gui + vic-secrets</code></pre>
+<span class="ok">ok</span>  cpu derived from facter · niri + xfce + laptop power + vic.gui + vic.secrets</code></pre>
 					<div class="reply-foot">
 						<span class="hint">zero string tags · hardware derived automatically</span>
 						<a class="learn-more" href="/fleet/machines/">
@@ -70,14 +70,14 @@ const glyphs: Record<string, GlyphName> = {
 
 			<div class="panel panel-tiers">
 				<pre class="code"><code><span class="cm"># modules/roles/tiers.nix — features never name a host</span>
-<span class="kw">yen.aspects.vic-headless</span>.at = <span class="fn">yen.user.vic</span>;
-<span class="kw">yen.aspects.vic-gui</span>.at = <span class="fn">at.all</span> [ <span class="fn">yen.aspects.vic-headless</span> <span class="fn">yen.aspects.on-graphical</span> ];
-<span class="kw">yen.aspects.vic-full</span>.at = <span class="fn">at.all</span> [
-  <span class="fn">yen.aspects.vic-headless</span> (<span class="fn">at.not</span> (<span class="fn">at.under</span> <span class="fn">yen.aspects.installer</span>))
-];
-<span class="kw">yen.aspects.vic-secrets</span>.at = <span class="fn">at.all</span> [ <span class="fn">yen.aspects.vic-headless</span> <span class="fn">yen.aspects.on-trusted</span> ];</code></pre>
+<span class="kw">yen.aspects.vic</span> = &#123;
+  headless.at = <span class="fn">yen.user.vic</span>;
+  gui.at = <span class="fn">at.all</span> [ <span class="fn">yen.aspects.vic.headless</span> <span class="fn">yen.aspects.on-graphical</span> ];
+  full.at = <span class="fn">at.all</span> [ <span class="fn">yen.aspects.vic.headless</span> (<span class="fn">at.not</span> (<span class="fn">at.under</span> <span class="fn">yen.aspects.installer</span>)) ];
+  secrets.at = <span class="fn">at.all</span> [ <span class="fn">yen.aspects.vic.headless</span> <span class="fn">yen.aspects.on-trusted</span> ];
+&#125;;</code></pre>
 				<div class="reply">
-					<pre><code><span class="prompt">$</span> nix eval --json .#yen.explain --apply 'f: f "vic-gui" "host:frodo/user:vic"'
+					<pre><code><span class="prompt">$</span> nix eval --json .#yen.explain --apply 'f: f "vic.gui" "host:frodo/user:vic"'
 <span class="ok">ok</span>  active: <span class="fact">true</span> · nearest place host:frodo satisfies graphical</code></pre>
 					<div class="reply-foot">
 						<span class="hint">150+ personal modules decoupled from machine names</span>
@@ -98,10 +98,10 @@ const glyphs: Record<string, GlyphName> = {
   &#125;;
 &#125;;</code></pre>
 				<div class="reply">
-					<pre><code><span class="prompt">$</span> nix eval --json .#yen.scopes --apply 'xs: builtins.filter (s: s.kind == ["_member"]) xs'
-<span class="ok">ok</span>  ci-bill.runner (aarch64-linux) · ci-tom.runner (x86_64-linux) · ci-bert.runner (darwin)</code></pre>
+					<pre><code><span class="prompt">$</span> nix eval --json .#yen.active --apply 'a: a."ci-runner"'
+<span class="ok">ok</span>  host:bill (aarch64-linux) · host:tom (x86_64-linux) · mac:bert (darwin)</code></pre>
 					<div class="reply-foot">
-						<span class="hint">one runner per system via reduce.keyed · walled homes</span>
+						<span class="hint">one runner per system via reduce.keyed · isolated homes</span>
 						<a class="learn-more" href="/architecture/kits-and-boundaries/">
 							Learn more <Glyph name="arrow" class="arrow" size="0.9rem" />
 						</a>

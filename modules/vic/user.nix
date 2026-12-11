@@ -14,21 +14,21 @@
     githubUser = "vic";
     gitlabUser = "vic";
     sshSigningKey = "~/.ssh/id_ed25519.pub";
-    use = [ yen.aspects.user-headless ];
+    use = [ yen.aspects.user.headless ];
   };
 
   yen.export.vic.user = yen.user.vic;
 
   # Compose reusable developer workspace, dotfiles, and repo-clean kits from `./yen-modules/kits/`
   yen.assemblies.vic-dev = yen.kits.dev-workspace {
-    headless.at = yen.aspects.vic-headless;
-    full.at = yen.aspects.vic-full;
-    gui.at = yen.aspects.vic-gui;
+    headless.at = yen.aspects.vic.headless;
+    full.at = yen.aspects.vic.full;
+    gui.at = yen.aspects.vic.gui;
   };
 
   yen.assemblies.vic-ai = yen.kits.ai-workspace {
     user = {
-      at = yen.aspects.vic-headless;
+      at = yen.aspects.vic.headless;
       settings = {
         headroomPort = 8787;
         gebedPort = 7878;
@@ -42,7 +42,7 @@
 
   yen.assemblies.vic-dots = yen.kits.dotfiles {
     user = {
-      at = yen.aspects.vic-headless;
+      at = yen.aspects.vic.headless;
       settings = {
         dir = ./dots;
         relPath = "modules/vic/dots";
@@ -53,7 +53,7 @@
 
   yen.assemblies.vic-repo-clean = yen.kits.repo-clean {
     user = {
-      at = yen.aspects.vic-full;
+      at = yen.aspects.vic.full;
       settings = {
         reposDir = "hk";
         prefix = "hk";
@@ -63,7 +63,7 @@
 
   # Vic's personal dotfile bindings (split by tier so headless homes never pull GUI dots)
   yen.aspects.vic-personal-dots-headless = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     dots = {
       ".config/rtk" = "config/rtk";
       ".config/btop" = "config/btop";
@@ -78,7 +78,7 @@
   };
 
   yen.aspects.vic-personal-dots-gui = {
-    at = yen.aspects.vic-gui;
+    at = yen.aspects.vic.gui;
     dots = {
       ".config/niri" = "config/niri";
       ".config/noctalia" = "config/noctalia";
@@ -90,8 +90,8 @@
 
   yen.aspects.vic-personal-dots-full-gui = {
     at = yen.at.all [
-      yen.aspects.vic-full
-      yen.aspects.vic-gui
+      yen.aspects.vic.full
+      yen.aspects.vic.gui
     ];
     dots =
       { scope, ... }:

@@ -11,7 +11,6 @@ let
     && lib.isString (v.host.address or null)
     && lib.isInt (v.host.port or null)
   ) "ssh port forward";
-  hostsTree.instances = yen.kinds.ssh-host;
   jumpsOf =
     hs:
     lib.listToAttrs (
@@ -51,9 +50,8 @@ in
     cycle =
       { tree, ... }:
       {
-        tree = [ hostsTree ];
         errors = map (c: "ssh: proxyJump cycle ${lib.concatStringsSep " -> " c}") (
-          yen.graphs.cycles (jumpsOf (tree.select hostsTree))
+          yen.graphs.cycles (jumpsOf (tree.instances yen.kinds.ssh-host))
         );
       };
   };

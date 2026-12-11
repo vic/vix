@@ -11,7 +11,7 @@ let
         host.port = p.port;
       })
       (
-        lib.concatMap (e: e.value) (
+        lib.concatMap (e: e.value.entries or (if lib.isList e.value then e.value else [ e.value ])) (
           lib.filter (
             e: lib.hasPrefix "home:${home.name}/" e.from || lib.hasInfix "/home:${home.name}/" e.from
           ) served

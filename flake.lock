@@ -1332,12 +1332,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796084214,
-        "narHash": "sha256-PYC5y/xjTCPO79wmybT/mVxdxyVZMm2MAMcmzNeUzHo=",
-        "owner": "vic",
-        "repo": "skills",
-        "rev": "8466aca346bdca74241786761332525f9c40687d",
-        "type": "github"
+        "lastModified": 1796953043,
+        "narHash": "sha256-e7s4g98KIRor9n1l8uC7z+ZsnkJqp1/uGPsJ7rYdB7Y=",
+        "path": "/home/vic/hk/skills",
+        "type": "path"
       },
       "original": {
         "owner": "vic",
@@ -1606,12 +1604,10 @@
     },
     "yen": {
       "locked": {
-        "lastModified": 1796140486,
-        "narHash": "sha256-/ocB52g7pueTZaQ2jLbmIavztkHlmgfiwpq6pUBATFA=",
-        "owner": "vic",
-        "repo": "yen",
-        "rev": "9864bc859d2064b1ccd65aa830eee0667de653ce",
-        "type": "github"
+        "lastModified": 1796954300,
+        "narHash": "sha256-PCMSxxa6wa1MphIrqAciLI86DmWl+N4HPzp52VMHw1Q=",
+        "path": "/home/vic/hk/yen",
+        "type": "path"
       },
       "original": {
         "owner": "vic",

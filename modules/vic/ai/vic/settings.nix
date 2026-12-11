@@ -3,7 +3,7 @@
 { yen, ... }:
 {
   yen.aspects.ai-vic-settings = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     # home-manager serves its mcpServers as the `hm` plugin, hence the prefix.
     claude-allow = map (t: "mcp__plugin_hm_codegraph__codegraph_${t}") [
       "search"

@@ -55,7 +55,7 @@ let
         else
           import inputs.nixpkgs {
             system = system.name;
-            config.allowUnfreePredicate = p: builtins.elem (inputs.nixpkgs.lib.getName p) unfree;
+            config.allowUnfreePredicate = p: builtins.elem (lib.getName p) unfree;
           }
       );
 in

@@ -54,11 +54,11 @@ in
       answer =
         { result }:
         {
-          hosts = lib.sort lib.lessThan (b.attrNames (result.data.host or { }));
-          macs = lib.sort lib.lessThan (b.attrNames (result.data.mac or { }));
-          homes = lib.sort lib.lessThan (b.attrNames (result.data.home or { }));
-          envs = lib.sort lib.lessThan (b.attrNames (result.data.env or { }));
-          vims = lib.sort lib.lessThan (b.attrNames (result.data.vim or { }));
+          hosts = lib.sort lib.lessThan (b.attrNames (result.inventory.host or { }));
+          macs = lib.sort lib.lessThan (b.attrNames (result.inventory.mac or { }));
+          homes = lib.sort lib.lessThan (b.attrNames (result.inventory.home or { }));
+          envs = lib.sort lib.lessThan (b.attrNames (result.inventory.env or { }));
+          vims = lib.sort lib.lessThan (b.attrNames (result.inventory.vim or { }));
           kits = lib.sort lib.lessThan (b.attrNames (result.schema.kits or { }));
           assemblies = lib.sort lib.lessThan (b.attrNames (result.schema.assemblies or { }));
         };
@@ -106,21 +106,30 @@ in
               )
             );
           })
-            result.data.vim.${vName}
+            result.inventory.vim.${vName}
         )
           (vimNameOf vim);
     };
     freePort = {
-      params.place = yen.kinds.place;
+      params = {
+        place = yen.kinds.place;
+        min = yen.types.opt yen.types.port 8000;
+        max = yen.types.opt yen.types.port 8999;
+      };
       answer =
-        { result, place }:
+        {
+          result,
+          place,
+          min,
+          max,
+        }:
         (
           used:
           (
             free:
             if free == [ ] then
               {
-                error = "no free port on ${placeNameOf place} in 8000..8999";
+                error = "no free port on ${placeNameOf place} in ${toString min}..${toString max}";
                 inherit used;
               }
             else
@@ -129,7 +138,7 @@ in
                 inherit used;
               }
           )
-            (lib.filter (p: !(b.elem p used)) (lib.range 8000 8999))
+            (lib.filter (p: !(b.elem p used)) (lib.range min max))
         )
           (map (p: p.port) (portsOf result place));
     };

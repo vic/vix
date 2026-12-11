@@ -56,10 +56,11 @@ in
       { U, P }:
       {
         bad = U;
+        message = "user.gui requires an enclosing place that is graphical";
         pos = [
           (kind yen.kinds.user U)
           (parent U P)
-          (has yen.aspects.user-gui U)
+          (has yen.aspects.user.gui U)
         ];
         neg = [ (has yen.aspects.graphical P) ];
       };
@@ -69,6 +70,7 @@ in
       { U, P }:
       {
         bad = U;
+        message = "user secrets may only be deployed under a trusted place";
         pos = [
           (kind yen.kinds.user U)
           (parent U P)
@@ -77,15 +79,16 @@ in
         neg = [ (has yen.aspects.trusted P) ];
       };
 
-    # A CI runner (`ci-runner` role) has no users
+    # A CI runner (`github-runner.roles.runner`) has no users
     runners-no-users =
       { U, P }:
       {
         bad = U;
+        message = "CI runner machines must never spawn users";
         pos = [
           (kind yen.kinds.user U)
           (parent U P)
-          (has yen.aspects.ci-runner P)
+          (has yen.kits.github-runner.roles.runner P)
         ];
       };
 
@@ -94,6 +97,7 @@ in
       { M }:
       {
         bad = M;
+        message = "every workstation machine must declare at least one user";
         pos = [
           (kind yen.kinds.machine M)
           (machine.workstation M true)
@@ -110,6 +114,7 @@ in
       }:
       {
         bad = X;
+        message = "two MicroVM guests must not share the same IP address";
         pos = [
           (guest.addr A X)
           (guest.addr B X)
@@ -137,7 +142,7 @@ in
                 map (p: {
                   inherit (p) what;
                   key = "${ownerOf e.from}:${toString p.port}";
-                }) (if lib.isList e.value then e.value else [ e.value ])
+                }) (e.value.entries or (if lib.isList e.value then e.value else [ e.value ]))
               ) served
             )
           )

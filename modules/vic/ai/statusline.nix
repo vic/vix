@@ -4,7 +4,7 @@
 { yen, lib, ... }:
 {
   yen.aspects.ai-statusline = {
-    at = yen.aspects.vic-headless;
+    at = yen.aspects.vic.headless;
     homeManager =
       { out, pkgs, ... }:
       {

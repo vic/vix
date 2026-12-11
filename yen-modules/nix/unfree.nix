@@ -12,23 +12,29 @@ let
   };
   accept =
     { unfree, ... }:
-    lib.optionalAttrs (unfree != [ ]) {
-      nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) unfree;
+    {
+      nixpkgs.config = lib.optionalAttrs (unfree != [ ]) {
+        allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) unfree;
+      };
     };
 in
 {
   yen.kinds.machine.sinks.unfree = names;
   yen.kinds.vim.sinks.unfree = names;
   yen.kinds.user.sinks.unfree = names // {
-    intoParent.unfree = { unfree, ... }: unfree;
+    intoParent.unfree = {
+      at = yen.at.parent yen.kinds.machine;
+      emit = { unfree, ... }: unfree;
+    };
   };
 
-  yen.aspects.unfree = {
-    at = yen.at.anyOf [
-      yen.kinds.machine
-      yen.kinds.user
-    ];
+  yen.aspects.unfree-machine = {
+    at = yen.kinds.machine;
     os = accept;
+  };
+
+  yen.aspects.unfree-user = {
+    at = yen.kinds.user;
     homeManager = accept;
   };
 }
